@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chhattisgarh Social Intelligence Dashboard</title>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- WordCloud2.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/wordcloud2.js/1.2.2/wordcloud2.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #e4e7eb;
+            overflow-x: hidden;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1f3a 0%, #0f1729 100%);
+            border-bottom: 1px solid #2d3548;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .logo-text h1 {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .logo-text p {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .search-box {
+            background: #1a1f3a;
+            border: 1px solid #2d3548;
+            border-radius: 25px;
+            padding: 10px 20px;
+            width: 350px;
+            color: #e4e7eb;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Main Container */
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 30px 40px;
+        }
+        
+        /* Analytics Grid */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        /* Card Styles */
+        .card {
+            background: linear-gradient(135deg, #1a1f3a 0%, #151829 100%);
+            border: 1px solid #2d3548;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+            border-color: #3d4454;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #e4e7eb;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-icon {
+            font-size: 20px;
+        }
+        
+        .card-badge {
+            background: rgba(102, 126, 234, 0.15);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #667eea;
+            text-transform: uppercase;
+        }
+        
+        /* Word Cloud Card */
+        .wordcloud-card {
+            grid-column: span 2;
+            min-height: 400px;
+        }
+        
+        .wordcloud-container {
+            width: 100%;
+            max-width: 600px;  /* Limit width to prevent memory issues */
+            height: 300px;     /* Reduced from 350px */
+            margin: 0 auto;    /* Center the container */
+            position: relative;
+        }
+        
+        /* Chart Container */
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+        
+        .chart-wrapper canvas {
+            max-height: 300px;
+        }
+        
+        /* Section Headers */
+        .section-header {
+            margin: 50px 0 25px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #e4e7eb;
+        }
+        
+        .section-divider {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, #2d3548 0%, transparent 100%);
+        }
+        
+        /* Feed Container */
+        .feed-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .feed-card {
+            background: linear-gradient(135deg, #1a1f3a 0%, #151829 100%);
+            border: 1px solid #2d3548;
+            border-radius: 16px;
+            padding: 0;
+            max-height: 800px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .feed-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #2d3548;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .feed-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #e4e7eb;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feed-count {
+            background: rgba(102, 126, 234, 0.15);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .feed-content {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        /* Tweet Card */
+        .tweet-card {
+            background: rgba(26, 31, 58, 0.5);
+            border: 1px solid #2d3548;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .tweet-card:hover {
+            background: rgba(26, 31, 58, 0.8);
+            border-color: #3d4454;
+            transform: translateX(5px);
+        }
+        
+        .tweet-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .tweet-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .tweet-user {
+            flex: 1;
+        }
+        
+        .tweet-username {
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .tweet-time {
+            font-size: 11px;
+            color: #6b7280;
+        }
+        
+        .tweet-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #d1d5db;
+            margin-bottom: 12px;
+        }
+        
+        .tweet-metrics {
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        
+        .metric {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .metric-icon {
+            font-size: 14px;
+        }
+        
+        /* News Card */
+        .news-card {
+            background: rgba(26, 31, 58, 0.5);
+            border: 1px solid #2d3548;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .news-card:hover {
+            background: rgba(26, 31, 58, 0.8);
+            border-color: #3d4454;
+            transform: translateX(5px);
+        }
+        
+        .news-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #e4e7eb;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .news-excerpt {
+            font-size: 13px;
+            color: #9ca3af;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        
+        .news-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+        
+        .news-source {
+            color: #6b7280;
+        }
+        
+        .reach-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 11px;
+        }
+        
+        .reach-high {
+            background: rgba(72, 187, 120, 0.15);
+            color: #48bb78;
+        }
+        
+        .reach-medium {
+            background: rgba(237, 137, 54, 0.15);
+            color: #ed8936;
+        }
+        
+        .reach-low {
+            background: rgba(156, 163, 175, 0.15);
+            color: #9ca3af;
+        }
+        
+        .news-link {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #2d3548;
+        }
+        
+        .news-link a {
+            color: #60a5fa;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+        
+        .news-link a:hover {
+            color: #93c5fd;
+            text-decoration: underline;
+        }
+        
+        /* Load More Button */
+        .load-more-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .load-more-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .load-more-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1f3a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #2d3548;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3d4454;
+        }
+        
+        /* Chatbot Floating Button */
+        .chatbot-float-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chatbot-float-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 32px rgba(102, 126, 234, 0.6);
+        }
+        
+        .chatbot-float-btn.active {
+            background: #e53e3e;
+        }
+        
+        /* Chatbot Panel */
+        .chatbot-panel {
+            position: fixed;
+            bottom: 0;
+            right: -420px;
+            width: 400px;
+            height: 600px;
+            background: linear-gradient(135deg, #1a1f3a 0%, #151829 100%);
+            border: 1px solid #2d3548;
+            border-radius: 20px 20px 0 0;
+            box-shadow: -8px 0 32px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            transition: right 0.3s ease;
+            z-index: 1999;
+        }
+        
+        .chatbot-panel.active {
+            right: 20px;
+        }
+        
+        .chatbot-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chatbot-title {
+            color: white;
+        }
+        
+        .chatbot-title h3 {
+            font-size: 18px;
+            margin-bottom: 3px;
+            font-weight: 600;
+        }
+        
+        .chatbot-title p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .chatbot-close-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        
+        .chatbot-close-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: rgba(10, 14, 39, 0.5);
+        }
+        
+        .chat-message {
+            margin-bottom: 15px;
+            animation: fadeInChat 0.3s;
+        }
+        
+        @keyframes fadeInChat {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message-user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 18px 18px 5px 18px;
+            max-width: 80%;
+            margin-left: auto;
+            font-size: 14px;
+            line-height: 1.5;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .message-bot {
+            background: linear-gradient(135deg, #1a1f3a 0%, #151829 100%);
+            border: 1px solid #2d3548;
+            color: #e4e7eb;
+            padding: 12px 16px;
+            border-radius: 18px 18px 18px 5px;
+            max-width: 85%;
+            font-size: 13px;
+            line-height: 1.6;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        .message-context {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #2d3548;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #1a1f3a 0%, #151829 100%);
+            border: 1px solid #2d3548;
+            border-radius: 18px;
+            width: fit-content;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            margin-left: 20px;
+        }
+        
+        .typing-indicator.active {
+            display: block;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+        
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+        
+        .chat-input-container {
+            padding: 15px;
+            background: #1a1f3a;
+            border-top: 1px solid #2d3548;
+        }
+        
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(10, 14, 39, 0.8);
+            border: 1px solid #2d3548;
+            border-radius: 20px;
+            color: #e4e7eb;
+            font-size: 14px;
+            resize: none;
+            max-height: 100px;
+            transition: all 0.3s;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .chat-send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .chat-send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .chat-send-btn:disabled {
+            background: #2d3548;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+        
+        /* Search Results Modal */
+        .search-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 3000;
+            overflow-y: auto;
+        }
+        
+        .search-modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 50px 20px;
+        }
+        
+        .search-modal-content {
+            background: linear-gradient(135deg, #1a1f3a 0%, #151829 100%);
+            border: 1px solid #2d3548;
+            border-radius: 20px;
+            max-width: 1200px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .search-modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px 30px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .search-modal-title {
+            color: white;
+        }
+        
+        .search-modal-title h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .search-modal-title p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .search-close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            transition: all 0.3s;
+        }
+        
+        .search-close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+        
+        .search-modal-body {
+            padding: 30px;
+        }
+        
+        .search-stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .search-stat-card {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            padding: 15px 20px;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .search-stat-label {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 5px;
+        }
+        
+        .search-stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .search-keywords {
+            background: rgba(26, 31, 58, 0.5);
+            border: 1px solid #2d3548;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .search-keywords h4 {
+            font-size: 14px;
+            color: #9ca3af;
+            margin-bottom: 10px;
+        }
+        
+        .keyword-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .keyword-tag {
+            background: rgba(102, 126, 234, 0.15);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 12px;
+            color: #667eea;
+        }
+        
+        .search-results-section {
+            margin-bottom: 30px;
+        }
+        
+        .search-results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .search-results-header h3 {
+            font-size: 18px;
+            color: #e4e7eb;
+        }
+        
+        .search-source-badge {
+            background: rgba(72, 187, 120, 0.15);
+            border: 1px solid rgba(72, 187, 120, 0.3);
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #48bb78;
+        }
+        
+        .search-source-badge.live {
+            background: rgba(237, 137, 54, 0.15);
+            border-color: rgba(237, 137, 54, 0.3);
+            color: #ed8936;
+        }
+        
+        .search-loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .search-spinner {
+            border: 4px solid #2d3548;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .spinner {
+            border: 3px solid #2d3548;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .analytics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .wordcloud-card {
+                grid-column: span 2;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .wordcloud-card {
+                grid-column: span 1;
+            }
+            
+            .feed-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chatbot-panel {
+                width: 100%;
+                right: -100%;
+                border-radius: 0;
+            }
+            
+            .chatbot-panel.active {
+                right: 0;
+            }
+            
+            .chatbot-float-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 56px;
+                height: 56px;
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">🎯</div>
+            <div class="logo-text">
+                <h1>Chhattisgarh Social Intelligence</h1>
+                <p>Real-time Analytics Dashboard</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <input type="text" class="search-box" placeholder="Search topics, hashtags, keywords..." id="searchInput">
+            <button class="refresh-btn" onclick="performSearch()">🔍 Search</button>
+            <button class="refresh-btn" onclick="refreshDashboard()">🔄 Refresh</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        
+        <!-- Twitter Analytics Section -->
+        <div class="section-header">
+            <h2>🐦 Twitter Analytics</h2>
+            <div class="section-divider"></div>
+        </div>
+        
+        <div class="analytics-grid">
+            <!-- Twitter Word Cloud -->
+            <div class="card wordcloud-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">☁️</span>
+                        Twitter Word Cloud
+                    </div>
+                    <span class="card-badge">Live</span>
+                </div>
+                <div class="wordcloud-container" id="twitterWordCloud"></div>
+            </div>
+            
+            <!-- Sentiment Distribution -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">😊</span>
+                        Sentiment Distribution
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="twitterSentimentChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Viral Scores -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🚀</span>
+                        Viral Scores
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="viralScoresChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Account Types -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">👥</span>
+                        Account Types
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="accountTypesChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Hashtag Trends -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">#️⃣</span>
+                        Top Hashtags
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="hashtagsChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Reply Rates -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">💬</span>
+                        Reply Engagement
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="replyRatesChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Tweet Length -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📏</span>
+                        Tweet Length
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="tweetLengthChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Hourly Engagement -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">⏰</span>
+                        Hourly Engagement
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="hourlyEngagementChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- News Analytics Section -->
+        <div class="section-header">
+            <h2>📰 News Analytics</h2>
+            <div class="section-divider"></div>
+        </div>
+        
+        <div class="analytics-grid">
+            <!-- News Word Cloud -->
+            <div class="card wordcloud-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">☁️</span>
+                        News Word Cloud
+                    </div>
+                    <span class="card-badge">Live</span>
+                </div>
+                <div class="wordcloud-container" id="newsWordCloud"></div>
+            </div>
+            
+            <!-- News Sentiment -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">😊</span>
+                        News Sentiment
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="newsSentimentChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Top Topics -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📌</span>
+                        Top Topics
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="topicsChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Source Quality -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">⭐</span>
+                        Source Quality
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="sourceQualityChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Reach Distribution -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📊</span>
+                        Reach Distribution
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="reachDistChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Content Depth -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📝</span>
+                        Content Depth
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="contentDepthChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Publication Timing -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📅</span>
+                        Publication Timing
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="publicationTimingChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Geographic Coverage -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🗺️</span>
+                        Geographic Coverage
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="geographicChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Common Analytics Section -->
+        <div class="section-header">
+            <h2>🌐 Cross-Platform Analytics</h2>
+            <div class="section-divider"></div>
+        </div>
+        
+        <div class="analytics-grid">
+            <!-- Sentiment Trends -->
+            <div class="card" style="grid-column: span 2;">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📈</span>
+                        Overall Sentiment Trends
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="sentimentTrendsChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Content Volume -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📊</span>
+                        Content Volume
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="contentVolumeChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Cross-Platform Topics -->
+            <div class="card" style="grid-column: span 3;">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🔗</span>
+                        Cross-Platform Trending Topics
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="crossPlatformChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Feed Section -->
+        <div class="section-header">
+            <h2>📱 Live Content Feed</h2>
+            <div class="section-divider"></div>
+        </div>
+        
+        <div class="feed-grid">
+            <!-- Tweets Feed -->
+            <div class="feed-card">
+                <div class="feed-header">
+                    <div class="feed-title">
+                        🐦 Top Tweets
+                    </div>
+                    <div class="feed-count" id="tweetCount">0</div>
+                </div>
+                <div class="feed-content" id="tweetsContainer">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading tweets...
+                    </div>
+                </div>
+            </div>
+            
+            <!-- News Feed -->
+            <div class="feed-card">
+                <div class="feed-header">
+                    <div class="feed-title">
+                        📰 Top News
+                    </div>
+                    <div class="feed-count" id="newsCount">0</div>
+                </div>
+                <div class="feed-content" id="newsContainer">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading news...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Floating Button -->
+    <button class="chatbot-float-btn" id="chatbotFloatBtn" onclick="toggleChatbot()">
+        🤖
+    </button>
+
+    <!-- Chatbot Panel -->
+    <div class="chatbot-panel" id="chatbotPanel">
+        <div class="chatbot-header">
+            <div class="chatbot-title">
+                <h3>🤖 AI Assistant</h3>
+                <p>Ask about Chhattisgarh issues</p>
+            </div>
+            <button class="chatbot-close-btn" onclick="toggleChatbot()">✕</button>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-message">
+                <div class="message-bot">
+                    👋 Hi! I'm your Chhattisgarh Social Intelligence AI. I can help you understand the data and analytics shown on this dashboard.
+                    <br><br>
+                    Ask me questions like:
+                    <br>• "What are the top trending topics?"
+                    <br>• "Tell me about farmers issues"
+                    <br>• "Why is sentiment mostly neutral?"
+                </div>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <textarea 
+                    class="chat-input" 
+                    id="chatInput" 
+                    placeholder="Ask a question..."
+                    rows="1"
+                ></textarea>
+                <button class="chat-send-btn" id="chatSendBtn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Results Modal -->
+    <div class="search-modal" id="searchModal">
+        <div class="search-modal-content">
+            <div class="search-modal-header">
+                <div class="search-modal-title">
+                    <h2>🔍 Search Results</h2>
+                    <p id="searchModalSubtitle">Searching...</p>
+                </div>
+                <button class="search-close-btn" onclick="closeSearchModal()">✕</button>
+            </div>
+            <div class="search-modal-body" id="searchModalBody">
+                <div class="search-loading">
+                    <div class="search-spinner"></div>
+                    <p style="color: #9ca3af;">Searching across database, Twitter, and Google News...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let analyticsData = null;
+        let contentData = null;
+        let charts = {};
+        let allTweets = [];
+        let displayedTweetsCount = 0;
+        const TWEETS_PER_PAGE = 20;
+
+        // Initialize Dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAnalytics();
+            loadContent();
+        });
+
+        // Load Analytics Data
+        async function loadAnalytics() {
+            try {
+                console.log('Loading analytics...');
+                const response = await fetch('/dashboard/api/analytics/');
+                analyticsData = await response.json();
+                
+                console.log('Analytics data loaded:', analyticsData);
+                
+                if (analyticsData.error) {
+                    console.error('Analytics error:', analyticsData.error);
+                    return;
+                }
+                
+                renderAllAnalytics();
+                console.log('Analytics rendered successfully');
+            } catch (error) {
+                console.error('Failed to load analytics:', error);
+            }
+        }
+
+        // Load Content Feed
+        async function loadContent() {
+            try {
+                const response = await fetch('/dashboard/api/top-content/');
+                contentData = await response.json();
+                
+                if (contentData.error) {
+                    console.error('Content error:', contentData.error);
+                    return;
+                }
+                
+                allTweets = contentData.tweets || [];
+                displayedTweetsCount = 0;
+                
+                renderTweets();
+                renderNews();
+                
+                document.getElementById('tweetCount').textContent = contentData.tweet_count || 0;
+                document.getElementById('newsCount').textContent = contentData.news_count || 0;
+            } catch (error) {
+                console.error('Failed to load content:', error);
+            }
+        }
+
+        // Render All Analytics
+        function renderAllAnalytics() {
+            if (!analyticsData) return;
+            
+            const { twitter, news, common } = analyticsData;
+            
+            console.log('Starting analytics rendering...');
+            console.log('Twitter data:', twitter);
+            console.log('News data:', news);
+            console.log('Common data:', common);
+            
+            // Twitter Analytics
+            renderWordCloud('twitterWordCloud', twitter.word_cloud.words);
+            renderDoughnutChart('twitterSentimentChart', twitter.sentiment_distribution);
+            console.log('About to render viralScoresChart with:', twitter.viral_scores);
+            renderBarChart('viralScoresChart', twitter.viral_scores, '#667eea');
+            console.log('About to render accountTypesChart');
+            renderDoughnutChart('accountTypesChart', twitter.account_types);
+            console.log('About to render hashtagsChart with:', twitter.hashtag_trends);
+            renderBarChart('hashtagsChart', twitter.hashtag_trends, '#ed8936');
+            renderBarChart('replyRatesChart', twitter.reply_rates, '#48bb78');
+            renderDoughnutChart('tweetLengthChart', twitter.tweet_length);
+            renderBarChart('hourlyEngagementChart', twitter.hourly_engagement, '#4299e1');
+            
+            // News Analytics
+            renderWordCloud('newsWordCloud', news.word_cloud.words);
+            renderDoughnutChart('newsSentimentChart', news.sentiment_distribution);
+            renderBarChart('topicsChart', news.top_topics, '#764ba2');
+            renderDoughnutChart('sourceQualityChart', news.source_quality);
+            renderDoughnutChart('reachDistChart', news.reach_distribution);
+            renderBarChart('contentDepthChart', news.content_depth.distribution, '#48bb78');
+            renderLineChart('publicationTimingChart', news.publication_timing);
+            renderDoughnutChart('geographicChart', news.geographic_coverage);
+            
+            // Common Analytics
+            renderMultiLineChart('sentimentTrendsChart', common.overall_sentiment);
+            renderMultiBarChart('contentVolumeChart', common.content_volume);
+            renderBarChart('crossPlatformChart', common.cross_platform_topics, '#667eea');
+        }
+
+        // Word Cloud Renderer
+        function renderWordCloud(elementId, words) {
+            const container = document.getElementById(elementId);
+            console.log(`Rendering word cloud for ${elementId}:`, words ? words.length : 0, 'words');
+            
+            if (!container) {
+                console.error(`Container not found: ${elementId}`);
+                return;
+            }
+            
+            if (!words || words.length === 0) {
+                console.warn(`No words for ${elementId}`);
+                container.innerHTML = '<p style="color: #6b7280; text-align: center; padding: 40px;">No data available</p>';
+                return;
+            }
+            
+            if (typeof WordCloud === 'undefined') {
+                console.error('WordCloud library not loaded');
+                container.innerHTML = '<p style="color: #f56565; text-align: center; padding: 40px;">WordCloud library failed to load</p>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            try {
+                // Limit words to prevent memory issues
+                const limitedWords = words.slice(0, 30);  // Max 30 words
+                const list = limitedWords.map(w => [w.text, w.value]);
+                
+                WordCloud(container, {
+                    list: list,
+                    gridSize: 16,  // Increased from 8 to reduce density
+                    weightFactor: 2,  // Reduced from 3 to smaller text
+                    fontFamily: 'Inter, sans-serif',
+                    color: function() {
+                        const colors = ['#667eea', '#48bb78', '#ed8936', '#f56565', '#4299e1', '#9f7aea'];
+                        return colors[Math.floor(Math.random() * colors.length)];
+                    },
+                    rotateRatio: 0.3,  // Reduced rotation
+                    rotationSteps: 2,
+                    backgroundColor: 'transparent',
+                    drawOutOfBound: false,
+                    shrinkToFit: true,
+                    maxFontSize: 60,  // Limit maximum font size
+                    minFontSize: 12   // Set minimum font size
+                });
+                
+                console.log(`Word cloud rendered for ${elementId}`);
+            } catch (error) {
+                console.error(`Error rendering word cloud for ${elementId}:`, error);
+                container.innerHTML = '<p style="color: #f56565; text-align: center; padding: 40px;">⚠️ Word cloud failed to render (memory limit)</p>';
+            }
+        }
+
+        // Doughnut Chart Renderer
+        function renderDoughnutChart(canvasId, data) {
+            const ctx = document.getElementById(canvasId);
+            console.log(`Rendering doughnut chart for ${canvasId}:`, data);
+            
+            if (!ctx) {
+                console.error(`Canvas not found: ${canvasId}`);
+                return;
+            }
+            
+            if (!data || !data.labels || !data.data) {
+                console.warn(`No data for ${canvasId}`);
+                return;
+            }
+            
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js library not loaded');
+                return;
+            }
+            
+            try {
+                if (charts[canvasId]) charts[canvasId].destroy();
+                
+                charts[canvasId] = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels || [],
+                        datasets: [{
+                            data: data.data || [],
+                            backgroundColor: data.colors || ['#667eea', '#48bb78', '#ed8936', '#f56565', '#4299e1'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#9ca3af',
+                                    padding: 15,
+                                    font: { size: 11 }
+                                }
+                            }
+                        }
+                    }
+                });
+                console.log(`Chart rendered for ${canvasId}`);
+            } catch (error) {
+                console.error(`Error rendering chart for ${canvasId}:`, error);
+            }
+        }
+
+        // Bar Chart
+        function renderBarChart(canvasId, data, color = '#667eea') {
+            const ctx = document.getElementById(canvasId);
+            if (!ctx || !data) return;
+            
+            if (charts[canvasId]) charts[canvasId].destroy();
+            
+            charts[canvasId] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels || [],
+                    datasets: [{
+                        data: data.data || [],
+                        backgroundColor: color,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#6b7280', font: { size: 10 } },
+                            grid: { color: '#2d3548' }
+                        },
+                        y: {
+                            ticks: { color: '#6b7280' },
+                            grid: { color: '#2d3548' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Line Chart
+        function renderLineChart(canvasId, data) {
+            const ctx = document.getElementById(canvasId);
+            if (!ctx || !data) return;
+            
+            if (charts[canvasId]) charts[canvasId].destroy();
+            
+            charts[canvasId] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels || [],
+                    datasets: [{
+                        data: data.data || [],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#6b7280', font: { size: 10 } },
+                            grid: { color: '#2d3548' }
+                        },
+                        y: {
+                            ticks: { color: '#6b7280' },
+                            grid: { color: '#2d3548' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Multi-Line Chart
+        function renderMultiLineChart(canvasId, data) {
+            const ctx = document.getElementById(canvasId);
+            if (!ctx || !data) return;
+            
+            if (charts[canvasId]) charts[canvasId].destroy();
+            
+            charts[canvasId] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels || [],
+                    datasets: [
+                        {
+                            label: 'Positive',
+                            data: data.positive || [],
+                            borderColor: '#48bb78',
+                            backgroundColor: 'rgba(72, 187, 120, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Neutral',
+                            data: data.neutral || [],
+                            borderColor: '#9ca3af',
+                            backgroundColor: 'rgba(156, 163, 175, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Negative',
+                            data: data.negative || [],
+                            borderColor: '#f56565',
+                            backgroundColor: 'rgba(245, 101, 101, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#9ca3af',
+                                padding: 15,
+                                font: { size: 11 }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#6b7280', font: { size: 10 } },
+                            grid: { color: '#2d3548' }
+                        },
+                        y: {
+                            ticks: { color: '#6b7280' },
+                            grid: { color: '#2d3548' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Multi-Bar Chart
+        function renderMultiBarChart(canvasId, data) {
+            const ctx = document.getElementById(canvasId);
+            if (!ctx || !data) return;
+            
+            if (charts[canvasId]) charts[canvasId].destroy();
+            
+            charts[canvasId] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels || [],
+                    datasets: [
+                        {
+                            label: 'Tweets',
+                            data: data.tweets || [],
+                            backgroundColor: '#667eea',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'News',
+                            data: data.news || [],
+                            backgroundColor: '#48bb78',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: '#9ca3af',
+                                padding: 15,
+                                font: { size: 11 }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#6b7280', font: { size: 10 } },
+                            grid: { color: '#2d3548' }
+                        },
+                        y: {
+                            ticks: { color: '#6b7280' },
+                            grid: { color: '#2d3548' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Tweets
+        function renderTweets() {
+            const container = document.getElementById('tweetsContainer');
+            if (!container) return;
+            
+            const tweetsToShow = allTweets.slice(0, displayedTweetsCount + TWEETS_PER_PAGE);
+            displayedTweetsCount = tweetsToShow.length;
+            
+            let html = '';
+            
+            tweetsToShow.forEach(tweet => {
+                const initial = tweet.username.charAt(0).toUpperCase();
+                html += `
+                    <div class="tweet-card">
+                        <div class="tweet-header">
+                            <div class="tweet-avatar">${initial}</div>
+                            <div class="tweet-user">
+                                <div class="tweet-username">@${tweet.username}</div>
+                                <div class="tweet-time">Chhattisgarh</div>
+                            </div>
+                        </div>
+                        <div class="tweet-text">${tweet.text}</div>
+                        <div class="tweet-metrics">
+                            <div class="metric">
+                                <span class="metric-icon">❤️</span>
+                                ${tweet.favorite_count}
+                            </div>
+                            <div class="metric">
+                                <span class="metric-icon">🔄</span>
+                                ${tweet.retweet_count}
+                            </div>
+                            <div class="metric">
+                                <span class="metric-icon">💬</span>
+                                ${tweet.reply_count}
+                            </div>
+                            <div class="metric">
+                                <span class="metric-icon">⚡</span>
+                                ${tweet.engagement}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            if (displayedTweetsCount < allTweets.length) {
+                html += `<button class="load-more-btn" onclick="loadMoreTweets()">Load More (${allTweets.length - displayedTweetsCount} remaining)</button>`;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // Render News
+        function renderNews() {
+            const container = document.getElementById('newsContainer');
+            if (!container || !contentData || !contentData.news) return;
+            
+            let html = '';
+            
+            contentData.news.forEach(article => {
+                const reachClass = article.reach_score >= 0.7 ? 'reach-high' : 
+                                  article.reach_score >= 0.4 ? 'reach-medium' : 'reach-low';
+                
+                html += `
+                    <div class="news-card">
+                        <div class="news-title">${article.title}</div>
+                        <div class="news-excerpt">${article.content}</div>
+                        <div class="news-footer">
+                            <div class="news-source">${article.keyword}</div>
+                            <div class="reach-badge ${reachClass}">
+                                Reach: ${(article.reach_score * 100).toFixed(0)}%
+                            </div>
+                        </div>
+                        ${article.url ? `<div class="news-link"><a href="${article.url}" target="_blank" rel="noopener noreferrer">🔗 Read Full Article</a></div>` : ''}
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Load More Tweets
+        function loadMoreTweets() {
+            renderTweets();
+        }
+
+        // Refresh Dashboard
+        function refreshDashboard() {
+            location.reload();
+        }
+
+        // Chatbot Functions
+        function toggleChatbot() {
+            const panel = document.getElementById('chatbotPanel');
+            const btn = document.getElementById('chatbotFloatBtn');
+            
+            if (panel.classList.contains('active')) {
+                panel.classList.remove('active');
+                btn.classList.remove('active');
+                btn.textContent = '🤖';
+            } else {
+                panel.classList.add('active');
+                btn.classList.add('active');
+                btn.textContent = '✕';
+            }
+        }
+
+        // Setup chatbot event listeners
+        document.getElementById('chatSendBtn').addEventListener('click', sendChatMessage);
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChatMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        document.getElementById('chatInput').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+        });
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            // Add user message
+            addUserMessage(question);
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Show typing indicator
+            document.getElementById('typingIndicator').classList.add('active');
+            document.getElementById('chatSendBtn').disabled = true;
+            
+            try {
+                const response = await fetch('/chatbot/ask/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        keyword: 'chhattisgarh',
+                        question: question
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Hide typing indicator
+                document.getElementById('typingIndicator').classList.remove('active');
+                document.getElementById('chatSendBtn').disabled = false;
+                
+                if (data.answer) {
+                    addBotMessage(data.answer, data.context);
+                } else if (data.error) {
+                    addBotMessage(`⚠️ ${data.error}`);
+                }
+            } catch (error) {
+                console.error('Chat error:', error);
+                document.getElementById('typingIndicator').classList.remove('active');
+                document.getElementById('chatSendBtn').disabled = false;
+                addBotMessage('Sorry, I encountered an error. Please try again. 🔄');
+            }
+        }
+
+        function addUserMessage(text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message';
+            messageDiv.innerHTML = `<div class="message-user">${escapeHtml(text)}</div>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addBotMessage(text, context = null) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message';
+            
+            let contextHtml = '';
+            if (context) {
+                contextHtml = `
+                    <div class="message-context">
+                        📊 Based on ${context.news_count || 0} news articles and ${context.tweet_count || 0} tweets
+                    </div>
+                `;
+            }
+            
+            messageDiv.innerHTML = `<div class="message-bot">${escapeHtml(text)}${contextHtml}</div>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Search Functions
+        function performSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const query = searchInput.value.trim();
+            
+            if (!query) {
+                alert('Please enter a search query');
+                return;
+            }
+            
+            // Show modal
+            document.getElementById('searchModal').classList.add('active');
+            document.getElementById('searchModalSubtitle').textContent = `Searching for "${query}"...`;
+            
+            // Show loading state
+            document.getElementById('searchModalBody').innerHTML = `
+                <div class="search-loading">
+                    <div class="search-spinner"></div>
+                    <p style="color: #9ca3af;">Searching database for tweets and news...</p>
+                </div>
+            `;
+            
+            // Perform search (database only - fast)
+            searchComprehensive(query, false);
+        }
+
+        async function searchComprehensive(query, includeLive = false) {
+            try {
+                const url = `/dashboard/api/search/?q=${encodeURIComponent(query)}&live=${includeLive}&max_results=20`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.error) {
+                    displaySearchError(data.error);
+                    return;
+                }
+                
+                displaySearchResults(data);
+            } catch (error) {
+                console.error('Search error:', error);
+                displaySearchError('Failed to perform search. Please try again.');
+            }
+        }
+
+        function displaySearchResults(data) {
+            const body = document.getElementById('searchModalBody');
+            document.getElementById('searchModalSubtitle').textContent = 
+                `Found ${data.total_tweets} tweets and ${data.total_news} news articles`;
+            
+            let html = '';
+            
+            // Stats
+            html += `
+                <div class="search-stats">
+                    <div class="search-stat-card">
+                        <div class="search-stat-label">🐦 Twitter Results</div>
+                        <div class="search-stat-value">${data.total_tweets}</div>
+                    </div>
+                    <div class="search-stat-card">
+                        <div class="search-stat-label">📰 News Results</div>
+                        <div class="search-stat-value">${data.total_news}</div>
+                    </div>
+                    <div class="search-stat-card">
+                        <div class="search-stat-label">🔗 Related Keywords</div>
+                        <div class="search-stat-value">${data.expanded_keywords ? data.expanded_keywords.length : 0}</div>
+                    </div>
+                </div>
+            `;
+            
+            // Related keywords
+            if (data.expanded_keywords && data.expanded_keywords.length > 1) {
+                html += `
+                    <div class="search-keywords">
+                        <h4>🔗 Related Keywords Searched:</h4>
+                        <div class="keyword-tags">
+                            ${data.expanded_keywords.map(k => `<span class="keyword-tag">${k}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Tweets Section
+            if (data.tweets && data.tweets.length > 0) {
+                html += `
+                    <div class="search-results-section">
+                        <div class="search-results-header">
+                            <h3>🐦 Tweets (${data.tweets.length})</h3>
+                        </div>
+                        <div class="feed-content" style="max-height: 600px; overflow-y: auto;">
+                `;
+                
+                data.tweets.forEach(tweet => {
+                    const initial = tweet.username.charAt(0).toUpperCase();
+                    html += `
+                        <div class="tweet-card">
+                            <div class="tweet-header">
+                                <div class="tweet-avatar">${initial}</div>
+                                <div class="tweet-user">
+                                    <div class="tweet-username">@${tweet.username}</div>
+                                    <div class="tweet-time">Chhattisgarh</div>
+                                </div>
+                            </div>
+                            <div class="tweet-text">${escapeHtml(tweet.text)}</div>
+                            <div class="tweet-metrics">
+                                <div class="metric">
+                                    <span class="metric-icon">❤️</span>
+                                    ${tweet.favorite_count || 0}
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-icon">🔄</span>
+                                    ${tweet.retweet_count || 0}
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-icon">💬</span>
+                                    ${tweet.reply_count || 0}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // News Section
+            if (data.news && data.news.length > 0) {
+                html += `
+                    <div class="search-results-section">
+                        <div class="search-results-header">
+                            <h3>📰 News Articles (${data.news.length})</h3>
+                        </div>
+                        <div class="feed-content" style="max-height: 600px; overflow-y: auto;">
+                `;
+                
+                data.news.forEach(article => {
+                    const isLive = article.source === 'live_google';
+                    html += `
+                        <div class="news-card">
+                            <div class="news-title">${escapeHtml(article.title)}</div>
+                            <div class="news-excerpt">${escapeHtml(article.content)}</div>
+                            <div class="news-footer">
+                                <div class="news-source">${article.keyword || 'Chhattisgarh'}</div>
+                            </div>
+                            ${article.url ? `<div class="news-link"><a href="${escapeHtml(article.url)}" target="_blank" rel="noopener noreferrer">🔗 Read Full Article</a></div>` : ''}
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // No results
+            if (data.total_tweets === 0 && data.total_news === 0) {
+                html += `
+                    <div style="text-align: center; padding: 60px 20px;">
+                        <div style="font-size: 48px; margin-bottom: 20px;">🔍</div>
+                        <h3 style="color: #e4e7eb; margin-bottom: 10px;">No Results Found</h3>
+                        <p style="color: #9ca3af;">Try searching with different keywords or enable live search</p>
+                    </div>
+                `;
+            }
+            
+            body.innerHTML = html;
+        }
+
+        function displaySearchError(error) {
+            const body = document.getElementById('searchModalBody');
+            body.innerHTML = `
+                <div style="text-align: center; padding: 60px 20px;">
+                    <div style="font-size: 48px; margin-bottom: 20px;">⚠️</div>
+                    <h3 style="color: #e4e7eb; margin-bottom: 10px;">Search Error</h3>
+                    <p style="color: #9ca3af;">${escapeHtml(error)}</p>
+                    <button class="load-more-btn" onclick="closeSearchModal()" style="margin-top: 20px; max-width: 200px;">Close</button>
+                </div>
+            `;
+        }
+
+        function closeSearchModal() {
+            document.getElementById('searchModal').classList.remove('active');
+        }
+
+        // Add Enter key support for search
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                performSearch();
+            }
+        });
+    </script>
+</body>
+</html>

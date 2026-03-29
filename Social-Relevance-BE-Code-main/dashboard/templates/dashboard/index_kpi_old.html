@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chhattisgarh Social Intelligence Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- WordCloud2.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/wordcloud2.js/1.2.2/wordcloud2.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-blue: #2563eb;
+            --primary-blue-light: #3b82f6;
+            --primary-blue-dark: #1d4ed8;
+            --secondary-purple: #7c3aed;
+            --success-green: #10b981;
+            --warning-orange: #f59e0b;
+            --danger-red: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --white: #ffffff;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-900);
+            line-height: 1.6;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--white);
+            border-right: 1px solid var(--gray-200);
+            padding: 24px 0;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .sidebar-logo {
+            padding: 0 24px 24px 24px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-purple) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 24px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 2px;
+        }
+        
+        .logo-text p {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+        
+        .sidebar-nav {
+            padding: 24px 0;
+        }
+        
+        .nav-section {
+            margin-bottom: 24px;
+        }
+        
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray-400);
+            padding: 0 24px;
+            margin-bottom: 8px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: var(--gray-600);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover {
+            background: var(--gray-50);
+            color: var(--primary-blue);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.1) 0%, transparent 100%);
+            color: var(--primary-blue);
+            border-left: 3px solid var(--primary-blue);
+            padding-left: 21px;
+        }
+        
+        .nav-icon {
+            width: 20px;
+            font-size: 18px;
+        }
+        
+        .nav-badge {
+            margin-left: auto;
+            padding: 4px 10px;
+            background: var(--primary-blue);
+            color: var(--white);
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+        }
+        
+        /* Top Bar */
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--gray-200);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+            font-size: 16px;
+        }
+        
+        .search-box {
+            padding: 12px 16px 12px 44px;
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            background: var(--gray-50);
+            color: var(--gray-900);
+            font-size: 14px;
+            width: 400px;
+            transition: all 0.2s;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+        
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--gray-200);
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .icon-btn:hover {
+            background: var(--gray-50);
+            color: var(--primary-blue);
+            border-color: var(--primary-blue);
+        }
+        
+        .icon-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 18px;
+            height: 18px;
+            background: var(--danger-red);
+            color: var(--white);
+            border-radius: 50%;
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--gray-200);
+            background: var(--white);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .user-profile:hover {
+            border-color: var(--primary-blue);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-purple) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-900);
+            line-height: 1.2;
+        }
+        
+        .user-role {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+        
+        /* Content Container */
+        .content-wrapper {
+            padding: 32px 40px;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-blue) 0%, var(--secondary-purple) 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .stat-card:hover {
+            border-color: var(--primary-blue);
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.15);
+            transform: translateY(-4px);
+        }
+        
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        
+        .stat-icon.blue {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-blue);
+        }
+        
+        .stat-icon.green {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+        }
+        
+        .stat-icon.orange {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-orange);
+        }
+        
+        .stat-icon.purple {
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--secondary-purple);
+        }
+        
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .stat-trend.up {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+        }
+        
+        .stat-trend.down {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-red);
+        }
+        
+        .stat-trend i {
+            font-size: 14px;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: var(--gray-500);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gray-900);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        
+        .stat-subtitle {
+            font-size: 12px;
+            color: var(--gray-400);
+        }
+        
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .chart-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s;
+        }
+        
+        .chart-card:hover {
+            border-color: var(--primary-blue);
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.1);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+        
+        .chart-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .chart-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: var(--white);
+            color: var(--gray-600);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .chart-btn:hover, .chart-btn.active {
+            background: var(--primary-blue);
+            color: var(--white);
+            border-color: var(--primary-blue);
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 320px;
+        }
+        
+        /* Word Cloud */
+        .wordcloud-container {
+            width: 100%;
+            height: 300px;
+            position: relative;
+        }
+        
+        /* Content Feed */
+        .feed-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        
+        .feed-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 16px;
+            overflow: hidden;
+            max-height: 900px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .feed-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .feed-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gray-900);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feed-count {
+            padding: 6px 12px;
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-blue);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .feed-content {
+            padding: 16px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        /* Tweet Card */
+        .tweet-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        
+        .tweet-card:hover {
+            border-color: var(--primary-blue);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        }
+        
+        .tweet-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .tweet-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-purple) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .tweet-user {
+            flex: 1;
+        }
+        
+        .tweet-username {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+        
+        .tweet-handle {
+            font-size: 13px;
+            color: var(--gray-500);
+        }
+        
+        .tweet-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--gray-700);
+            margin-bottom: 12px;
+        }
+        
+        .tweet-metrics {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--gray-500);
+        }
+        
+        .metric {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .metric i {
+            font-size: 14px;
+        }
+        
+        /* News Card */
+        .news-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        
+        .news-card:hover {
+            border-color: var(--primary-blue);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        }
+        
+        .news-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        .news-excerpt {
+            font-size: 13px;
+            color: var(--gray-600);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        
+        .news-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+        
+        .news-source {
+            color: var(--gray-500);
+        }
+        
+        .reach-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 11px;
+        }
+        
+        .reach-high {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-green);
+        }
+        
+        .reach-medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-orange);
+        }
+        
+        .reach-low {
+            background: rgba(156, 163, 175, 0.1);
+            color: var(--gray-500);
+        }
+        
+        /* Chatbot */
+        .chatbot-float-btn {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-purple) 100%);
+            border-radius: 50%;
+            border: none;
+            color: var(--white);
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+            transition: all 0.3s;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse-btn 2s infinite;
+        }
+        
+        @keyframes pulse-btn {
+            0%, 100% {
+                box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+            }
+            50% {
+                box-shadow: 0 8px 32px rgba(37, 99, 235, 0.6), 0 0 0 8px rgba(37, 99, 235, 0.1);
+            }
+        }
+        
+        .chatbot-float-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 32px rgba(37, 99, 235, 0.5);
+            animation: none;
+        }
+        
+        .chatbot-panel {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 420px;
+            height: 600px;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+            transform: scale(0.9) translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            z-index: 2001;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chatbot-panel.active {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .chatbot-header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-purple) 100%);
+            padding: 20px 24px;
+            color: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chatbot-title h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .chatbot-title p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .chatbot-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .chatbot-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .chat-message {
+            margin-bottom: 16px;
+        }
+        
+        .message-bot {
+            background: var(--gray-100);
+            padding: 12px 16px;
+            border-radius: 12px 12px 12px 4px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--gray-700);
+        }
+        
+        .message-user {
+            background: var(--primary-blue);
+            color: var(--white);
+            padding: 12px 16px;
+            border-radius: 12px 12px 4px 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-left: auto;
+            max-width: 80%;
+        }
+        
+        .chat-input-container {
+            padding: 16px 20px;
+            border-top: 1px solid var(--gray-200);
+        }
+        
+        .chat-input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            font-size: 14px;
+            resize: none;
+            font-family: inherit;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+        
+        .chat-send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            background: var(--primary-blue);
+            color: var(--white);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .chat-send-btn:hover {
+            background: var(--primary-blue-dark);
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background: var(--gray-100);
+            border-radius: 12px 12px 12px 4px;
+            width: fit-content;
+        }
+        
+        .typing-indicator.active {
+            display: block;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gray-400);
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-400);
+        }
+        
+        /* Loading State */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--gray-200);
+            border-top-color: var(--primary-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .feed-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo">
+                <div class="logo-icon">CG</div>
+                <div class="logo-text">
+                    <h1>Chhattisgarh</h1>
+                    <p>Social Intelligence</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="#" class="nav-item active">
+                    <i class="fas fa-chart-line nav-icon"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" onclick="document.getElementById('chatbotBtn').click(); return false;">
+                    <i class="fas fa-robot nav-icon"></i>
+                    <span>AI Chatbot</span>
+                </a>
+            </div>
+            
+            <div class="nav-section" style="margin-top: 24px; padding: 16px; background: var(--gray-50); border-radius: 12px;">
+                <div style="font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 8px;">
+                    <i class="fas fa-info-circle"></i> Quick Stats
+                </div>
+                <div style="font-size: 12px; color: var(--gray-600); line-height: 1.6;">
+                    All analytics, news, and tweets are displayed on this single page. Use the search bar above to filter content.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <h1 class="page-title">Dashboard</h1>
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-box" placeholder="Search topics, news, tweets..." id="searchInput">
+                </div>
+            </div>
+            
+            <div class="topbar-right">
+                <button class="icon-btn" onclick="loadAnalytics(); loadContent();" title="Refresh">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <button class="icon-btn" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </button>
+                <div class="user-profile">
+                    <div class="user-avatar">AD</div>
+                    <div class="user-info">
+                        <span class="user-name">Admin</span>
+                        <span class="user-role">System Admin</span>
+                    </div>
+                    <i class="fas fa-chevron-down" style="color: var(--gray-400); font-size: 12px;"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Wrapper -->
+        <div class="content-wrapper">
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <!-- Total News -->
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-newspaper"></i>
+                        </div>
+                    </div>
+                    <div class="stat-label">Total News Articles</div>
+                    <div class="stat-value" id="totalNewsCount">0</div>
+                    <div class="stat-subtitle">Chhattisgarh related</div>
+                </div>
+
+                <!-- Total Tweets -->
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon green">
+                            <i class="fab fa-twitter"></i>
+                        </div>
+                    </div>
+                    <div class="stat-label">Total Tweets</div>
+                    <div class="stat-value" id="totalTweetCount">0</div>
+                    <div class="stat-subtitle">Chhattisgarh filtered</div>
+                </div>
+
+                <!-- Positive Sentiment -->
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon green">
+                            <i class="fas fa-smile"></i>
+                        </div>
+                    </div>
+                    <div class="stat-label">Positive Sentiment</div>
+                    <div class="stat-value"><span id="positiveSentiment">0</span></div>
+                    <div class="stat-subtitle">Total positive mentions</div>
+                </div>
+
+                <!-- Negative Sentiment -->
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-frown"></i>
+                        </div>
+                    </div>
+                    <div class="stat-label">Negative Sentiment</div>
+                    <div class="stat-value"><span id="negativeSentiment">0</span></div>
+                    <div class="stat-subtitle">Total negative mentions</div>
+                </div>
+            </div>
+
+            <!-- KPI Section Header -->
+            <div style="margin: 48px 0 24px 0;">
+                <h2 style="font-size: 20px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px;">
+                    <i class="fas fa-chart-bar"></i> Analytics Dashboard
+                </h2>
+                <p style="font-size: 14px; color: var(--gray-500);">Comprehensive KPI metrics for Twitter and News monitoring</p>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <!-- Sentiment Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Twitter Sentiment Analysis</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- News Sentiment Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">News Sentiment Analysis</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="newsSentimentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Word Cloud Section -->
+            <div style="margin-bottom: 32px;">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Trending Keywords</h3>
+                    </div>
+                    <div class="wordcloud-container" id="wordcloud"></div>
+                </div>
+            </div>
+
+            <!-- Additional KPI Charts Grid -->
+            <div style="margin: 40px 0 16px 0;">
+                <h3 style="font-size: 16px; font-weight: 600; color: var(--gray-700);">
+                    <i class="fab fa-twitter" style="color: var(--primary-blue);"></i> Twitter Analytics
+                </h3>
+            </div>
+            <div class="charts-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <!-- Hashtag Trends -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-hashtag"></i> Top Hashtags</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="hashtagChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Account Types -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-users"></i> Account Types</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="accountTypesChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Top Topics -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-layer-group"></i> News Topics</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="topicsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Twitter Detailed Analytics -->
+            <div style="margin: 40px 0 16px 0;">
+                <h3 style="font-size: 16px; font-weight: 600; color: var(--gray-700);">
+                    <i class="fab fa-twitter" style="color: var(--primary-blue);"></i> Twitter Engagement Details
+                </h3>
+            </div>
+            <div class="charts-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <!-- Viral Scores -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-fire"></i> Viral Content Scores</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="viralChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Reply Rates -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-reply"></i> Reply Rates by Account</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="replyRateChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Tweet Length Analysis -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-text-width"></i> Tweet Length Distribution</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="tweetLengthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hourly & Geographic -->
+            <div style="margin: 40px 0 16px 0;">
+                <h3 style="font-size: 16px; font-weight: 600; color: var(--gray-700);">
+                    <i class="fas fa-chart-line" style="color: var(--secondary-purple);"></i> Temporal & Geographic Metrics
+                </h3>
+            </div>
+            <div class="charts-grid" style="grid-template-columns: repeat(2, 1fr);">
+                <!-- Hourly Engagement -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-clock"></i> Hourly Engagement (Twitter)</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="hourlyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Geographic Coverage -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-map-marker-alt"></i> Geographic Coverage (News)</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="geoChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- News Quality & Depth -->
+            <div style="margin: 40px 0 16px 0;">
+                <h3 style="font-size: 16px; font-weight: 600; color: var(--gray-700);">
+                    <i class="fas fa-newspaper" style="color: var(--success-green);"></i> News Quality Analytics
+                </h3>
+            </div>
+            <div class="charts-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <!-- Source Quality -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-award"></i> Source Quality</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="sourceQualityChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Reach Distribution -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-broadcast-tower"></i> Reach Distribution</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="reachDistChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Content Depth -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-file-alt"></i> Content Depth</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="contentDepthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Publication Timing -->
+            <div style="margin: 40px 0 16px 0;">
+                <h3 style="font-size: 16px; font-weight: 600; color: var(--gray-700);">
+                    <i class="fas fa-calendar-alt" style="color: var(--warning-orange);"></i> Publication Timing
+                </h3>
+            </div>
+            <div style="margin-bottom: 32px;">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-clock"></i> News Publication Timeline</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="publicationTimingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cross-Platform Analytics -->
+            <div style="margin: 40px 0 16px 0;">
+                <h3 style="font-size: 16px; font-weight: 600; color: var(--gray-700);">
+                    <i class="fas fa-link" style="color: var(--danger-red);"></i> Cross-Platform Analytics
+                </h3>
+            </div>
+            <div class="charts-grid" style="grid-template-columns: repeat(2, 1fr);">
+                <!-- Sentiment Trends Over Time -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-chart-area"></i> Sentiment Trends Over Time</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="sentimentTrendsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Content Volume Over Time -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-chart-bar"></i> Content Volume Over Time</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="contentVolumeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cross-Platform Topics -->
+            <div style="margin-bottom: 32px;">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title"><i class="fas fa-comments"></i> Cross-Platform Common Topics</h3>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="crossPlatformTopicsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Feed Section Header -->
+            <div style="margin: 48px 0 24px 0;">
+                <h2 style="font-size: 20px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px;">
+                    <i class="fas fa-stream"></i> Live Content Feeds
+                </h2>
+                <p style="font-size: 14px; color: var(--gray-500);">Real-time updates from Twitter and News sources</p>
+            </div>
+
+            <!-- Content Feed -->
+            <div class="feed-grid">
+                <!-- Twitter Feed -->
+                <div class="feed-card">
+                    <div class="feed-header">
+                        <h3 class="feed-title">
+                            <i class="fab fa-twitter"></i>
+                            Twitter Feed
+                        </h3>
+                        <span class="feed-count" id="tweetFeedCount">0</span>
+                    </div>
+                    <div class="feed-content" id="twitterFeed">
+                        <div style="text-align: center; padding: 40px; color: var(--gray-400);">
+                            <div class="loading-spinner" style="margin: 0 auto 16px;"></div>
+                            <p>Loading tweets...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- News Feed -->
+                <div class="feed-card">
+                    <div class="feed-header">
+                        <h3 class="feed-title">
+                            <i class="fas fa-newspaper"></i>
+                            News Feed
+                        </h3>
+                        <span class="feed-count" id="newsFeedCount">0</span>
+                    </div>
+                    <div class="feed-content" id="newsFeed">
+                        <div style="text-align: center; padding: 40px; color: var(--gray-400);">
+                            <div class="loading-spinner" style="margin: 0 auto 16px;"></div>
+                            <p>Loading news...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <button class="chatbot-float-btn" id="chatbotBtn" onclick="toggleChatbot()">
+        <i class="fas fa-robot"></i>
+    </button>
+
+    <div class="chatbot-panel" id="chatbotPanel">
+        <div class="chatbot-header">
+            <div class="chatbot-title">
+                <h3><i class="fas fa-robot"></i> AI Assistant</h3>
+                <p>Ask about Chhattisgarh issues</p>
+            </div>
+            <button class="chatbot-close" onclick="toggleChatbot()">
+                ✕
+            </button>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-message">
+                <div class="message-bot">
+                    👋 Hi! I'm your Chhattisgarh Social Intelligence AI. Ask me anything about Chhattisgarh!
+                    <br><br>
+                    <strong>Try asking:</strong>
+                    <br>• "What is reason of poverty?"
+                    <br>• "Tell me about education problems"
+                    <br>• "Why is unemployment high?"
+                </div>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <textarea 
+                    class="chat-input" 
+                    id="chatInput" 
+                    placeholder="Ask a question..."
+                    rows="1"
+                ></textarea>
+                <button class="chat-send-btn" id="chatSendBtn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let analyticsData = null;
+        let contentData = null;
+        let charts = {};
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAnalytics();
+            loadContent();
+            setupChatbot();
+        });
+
+        // Load Analytics
+        async function loadAnalytics() {
+            try {
+                const response = await fetch('/dashboard/api/analytics/');
+                analyticsData = await response.json();
+                
+                if (!analyticsData.error) {
+                    renderStats();
+                    renderSentimentChart();
+                    renderNewsSentimentChart();
+                    renderWordCloud();
+                    renderHashtagChart();
+                    renderAccountTypesChart();
+                    renderTopicsChart();
+                    renderViralChart();
+                    renderReplyRateChart();
+                    renderTweetLengthChart();
+                    renderHourlyChart();
+                    renderGeoChart();
+                    renderSourceQualityChart();
+                    renderReachDistChart();
+                    renderContentDepthChart();
+                    renderPublicationTimingChart();
+                    renderSentimentTrendsChart();
+                    renderContentVolumeChart();
+                    renderCrossPlatformTopicsChart();
+                }
+            } catch (error) {
+                console.error('Analytics error:', error);
+            }
+        }
+
+        // Render Stats
+        function renderStats() {
+            // Get counts from content volume
+            const volume = analyticsData.common?.content_volume || {};
+            const newsCount = volume.news_count || 0;
+            const twitterCount = volume.twitter_count || 0;
+            
+            document.getElementById('totalNewsCount').textContent = newsCount;
+            document.getElementById('totalTweetCount').textContent = twitterCount;
+            
+            // Get sentiment data
+            const sentiment = analyticsData.common?.overall_sentiment || {};
+            document.getElementById('positiveSentiment').textContent = sentiment.positive_count || 0;
+            document.getElementById('negativeSentiment').textContent = sentiment.negative_count || 0;
+            
+        }
+
+        // Render Sentiment Chart
+        function renderSentimentChart() {
+            const ctx = document.getElementById('sentimentChart');
+            if (!ctx) return;
+            
+            // Use Twitter sentiment data from analytics
+            const twitterSentiment = analyticsData.twitter?.sentiment_distribution;
+            if (!twitterSentiment || !twitterSentiment.data) return;
+            
+            if (charts.sentiment) charts.sentiment.destroy();
+            
+            charts.sentiment = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: twitterSentiment.labels || ['😊 Positive', '😐 Neutral', '😟 Negative'],
+                    datasets: [{
+                        data: twitterSentiment.data || [0, 0, 0],
+                        backgroundColor: twitterSentiment.colors || ['#48bb78', '#cbd5e0', '#f56565'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: { size: 13, family: 'Inter' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render News Sentiment Chart
+        function renderNewsSentimentChart() {
+            const ctx = document.getElementById('newsSentimentChart');
+            if (!ctx) return;
+            
+            // Use News sentiment data from analytics
+            const newsSentiment = analyticsData.news?.sentiment_distribution;
+            if (!newsSentiment || !newsSentiment.data) return;
+            
+            if (charts.newsSentiment) charts.newsSentiment.destroy();
+            
+            charts.newsSentiment = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: newsSentiment.labels || ['😊 Positive', '😐 Neutral', '😟 Negative'],
+                    datasets: [{
+                        data: newsSentiment.data || [0, 0, 0],
+                        backgroundColor: newsSentiment.colors || ['#48bb78', '#cbd5e0', '#f56565'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: { size: 13, family: 'Inter' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Word Cloud
+        function renderWordCloud() {
+            const container = document.getElementById('wordcloud');
+            if (!container) return;
+            
+            // Use word cloud from Twitter analytics
+            const wordCloud = analyticsData.twitter?.word_cloud;
+            if (!wordCloud || !wordCloud.words || wordCloud.words.length === 0) {
+                container.innerHTML = '<p style="text-align:center;padding:40px;color:var(--gray-400);">No word cloud data available</p>';
+                return;
+            }
+            
+            // Convert to word cloud format
+            const keywords = wordCloud.words.map(w => [w.text, w.value]);
+            
+            const colors = ['#2563eb', '#7c3aed', '#10b981', '#f59e0b', '#ef4444'];
+            
+            WordCloud(container, {
+                list: keywords,
+                gridSize: 8,
+                weightFactor: 3,
+                fontFamily: 'Inter, sans-serif',
+                color: () => colors[Math.floor(Math.random() * colors.length)],
+                rotateRatio: 0,
+                backgroundColor: '#ffffff'
+            });
+        }
+
+        // Render Hashtag Trends Chart
+        function renderHashtagChart() {
+            const ctx = document.getElementById('hashtagChart');
+            if (!ctx) return;
+            
+            const hashtagData = analyticsData.twitter?.hashtag_trends;
+            if (!hashtagData || !hashtagData.labels) return;
+            
+            if (charts.hashtag) charts.hashtag.destroy();
+            
+            charts.hashtag = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: hashtagData.labels || [],
+                    datasets: [{
+                        label: 'Hashtag Count',
+                        data: hashtagData.data || [],
+                        backgroundColor: 'rgba(37, 99, 235, 0.8)',
+                        borderColor: 'rgba(37, 99, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Account Types Chart
+        function renderAccountTypesChart() {
+            const ctx = document.getElementById('accountTypesChart');
+            if (!ctx) return;
+            
+            const accountData = analyticsData.twitter?.account_types;
+            if (!accountData || !accountData.labels) return;
+            
+            if (charts.accountTypes) charts.accountTypes.destroy();
+            
+            charts.accountTypes = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: accountData.labels || [],
+                    datasets: [{
+                        data: accountData.data || [],
+                        backgroundColor: ['#2563eb', '#7c3aed', '#10b981', '#f59e0b', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { family: 'Inter', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Top Topics Chart
+        function renderTopicsChart() {
+            const ctx = document.getElementById('topicsChart');
+            if (!ctx) return;
+            
+            const topicsData = analyticsData.news?.top_topics;
+            if (!topicsData || !topicsData.labels) return;
+            
+            if (charts.topics) charts.topics.destroy();
+            
+            charts.topics = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: topicsData.labels || [],
+                    datasets: [{
+                        label: 'Topic Frequency',
+                        data: topicsData.data || [],
+                        backgroundColor: 'rgba(124, 58, 237, 0.8)',
+                        borderColor: 'rgba(124, 58, 237, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        y: {
+                            ticks: { font: { family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Hourly Engagement Chart
+        function renderHourlyChart() {
+            const ctx = document.getElementById('hourlyChart');
+            if (!ctx) return;
+            
+            const hourlyData = analyticsData.twitter?.hourly_engagement;
+            if (!hourlyData || !hourlyData.labels) return;
+            
+            if (charts.hourly) charts.hourly.destroy();
+            
+            charts.hourly = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: hourlyData.labels || [],
+                    datasets: [{
+                        label: 'Average Engagement',
+                        data: hourlyData.data || [],
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Geographic Coverage Chart
+        function renderGeoChart() {
+            const ctx = document.getElementById('geoChart');
+            if (!ctx) return;
+            
+            const geoData = analyticsData.news?.geographic_coverage;
+            if (!geoData || !geoData.labels) return;
+            
+            if (charts.geo) charts.geo.destroy();
+            
+            charts.geo = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: geoData.labels || [],
+                    datasets: [{
+                        label: 'Article Count',
+                        data: geoData.data || [],
+                        backgroundColor: 'rgba(245, 158, 11, 0.8)',
+                        borderColor: 'rgba(245, 158, 11, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Viral Chart
+        function renderViralChart() {
+            const ctx = document.getElementById('viralChart');
+            if (!ctx) return;
+            
+            const viralData = analyticsData.twitter?.viral_scores || {};
+            if (!viralData.labels) return;
+            
+            if (charts.viral) charts.viral.destroy();
+            
+            charts.viral = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: viralData.labels || [],
+                    datasets: [{
+                        label: 'Viral Score',
+                        data: viralData.data || [],
+                        backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        x: {
+                            ticks: { 
+                                font: { family: 'Inter' },
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Reply Rate Chart
+        function renderReplyRateChart() {
+            const ctx = document.getElementById('replyRateChart');
+            if (!ctx) return;
+            
+            const replyData = analyticsData.twitter?.reply_rates || {};
+            if (!replyData.labels) return;
+            
+            if (charts.replyRate) charts.replyRate.destroy();
+            
+            charts.replyRate = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: replyData.labels || [],
+                    datasets: [{
+                        label: 'Reply Rate (%)',
+                        data: replyData.data || [],
+                        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        y: {
+                            ticks: { font: { family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Tweet Length Chart
+        function renderTweetLengthChart() {
+            const ctx = document.getElementById('tweetLengthChart');
+            if (!ctx) return;
+            
+            const lengthData = analyticsData.twitter?.length_analysis || {};
+            if (!lengthData.labels) return;
+            
+            if (charts.tweetLength) charts.tweetLength.destroy();
+            
+            charts.tweetLength = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: lengthData.labels || [],
+                    datasets: [{
+                        data: lengthData.data || [],
+                        backgroundColor: lengthData.colors || ['#4299e1', '#48bb78', '#ed8936']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Source Quality Chart
+        function renderSourceQualityChart() {
+            const ctx = document.getElementById('sourceQualityChart');
+            if (!ctx) return;
+            
+            const qualityData = analyticsData.news?.source_quality || {};
+            if (!qualityData.labels) return;
+            
+            if (charts.sourceQuality) charts.sourceQuality.destroy();
+            
+            charts.sourceQuality = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: qualityData.labels || [],
+                    datasets: [{
+                        data: qualityData.data || [],
+                        backgroundColor: qualityData.colors || ['#48bb78', '#ed8936', '#cbd5e0']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Reach Distribution Chart
+        function renderReachDistChart() {
+            const ctx = document.getElementById('reachDistChart');
+            if (!ctx) return;
+            
+            const reachData = analyticsData.news?.reach_distribution || {};
+            if (!reachData.labels) return;
+            
+            if (charts.reachDist) charts.reachDist.destroy();
+            
+            charts.reachDist = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: reachData.labels || [],
+                    datasets: [{
+                        data: reachData.data || [],
+                        backgroundColor: reachData.colors || ['#48bb78', '#4299e1', '#ed8936', '#cbd5e0']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Content Depth Chart
+        function renderContentDepthChart() {
+            const ctx = document.getElementById('contentDepthChart');
+            if (!ctx) return;
+            
+            const depthData = analyticsData.news?.content_depth?.distribution || {};
+            if (!depthData.labels) return;
+            
+            if (charts.contentDepth) charts.contentDepth.destroy();
+            
+            charts.contentDepth = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: depthData.labels || [],
+                    datasets: [{
+                        label: 'Article Count',
+                        data: depthData.data || [],
+                        backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                        borderColor: 'rgba(99, 102, 241, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Publication Timing Chart
+        function renderPublicationTimingChart() {
+            const ctx = document.getElementById('publicationTimingChart');
+            if (!ctx) return;
+            
+            const timingData = analyticsData.news?.publication_timing || {};
+            if (!timingData.labels) return;
+            
+            if (charts.publicationTiming) charts.publicationTiming.destroy();
+            
+            charts.publicationTiming = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: timingData.labels || [],
+                    datasets: [{
+                        label: 'Articles Published',
+                        data: timingData.data || [],
+                        borderColor: 'rgba(245, 158, 11, 1)',
+                        backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: { font: { family: 'Inter' } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        x: {
+                            ticks: { 
+                                font: { family: 'Inter' },
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Sentiment Trends Chart
+        function renderSentimentTrendsChart() {
+            const ctx = document.getElementById('sentimentTrendsChart');
+            if (!ctx) return;
+            
+            const trendsData = analyticsData.common?.sentiment_trends || {};
+            if (!trendsData.labels) return;
+            
+            if (charts.sentimentTrends) charts.sentimentTrends.destroy();
+            
+            charts.sentimentTrends = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: trendsData.labels || [],
+                    datasets: [
+                        {
+                            label: 'Positive',
+                            data: trendsData.positive || [],
+                            borderColor: 'rgba(72, 187, 120, 1)',
+                            backgroundColor: 'rgba(72, 187, 120, 0.2)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Neutral',
+                            data: trendsData.neutral || [],
+                            borderColor: 'rgba(203, 213, 224, 1)',
+                            backgroundColor: 'rgba(203, 213, 224, 0.2)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Negative',
+                            data: trendsData.negative || [],
+                            borderColor: 'rgba(245, 101, 101, 1)',
+                            backgroundColor: 'rgba(245, 101, 101, 0.2)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: { font: { family: 'Inter' } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        x: {
+                            ticks: { 
+                                font: { family: 'Inter' },
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Content Volume Chart
+        function renderContentVolumeChart() {
+            const ctx = document.getElementById('contentVolumeChart');
+            if (!ctx) return;
+            
+            const volumeData = analyticsData.common?.content_volume_over_time || {};
+            if (!volumeData.labels) return;
+            
+            if (charts.contentVolume) charts.contentVolume.destroy();
+            
+            charts.contentVolume = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: volumeData.labels || [],
+                    datasets: [
+                        {
+                            label: 'Tweets',
+                            data: volumeData.tweets || [],
+                            borderColor: 'rgba(29, 161, 242, 1)',
+                            backgroundColor: 'rgba(29, 161, 242, 0.2)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'News',
+                            data: volumeData.news || [],
+                            borderColor: 'rgba(37, 99, 235, 1)',
+                            backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: { font: { family: 'Inter' } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        x: {
+                            ticks: { 
+                                font: { family: 'Inter' },
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Cross-Platform Topics Chart
+        function renderCrossPlatformTopicsChart() {
+            const ctx = document.getElementById('crossPlatformTopicsChart');
+            if (!ctx) return;
+            
+            const topicsData = analyticsData.common?.cross_platform_topics || {};
+            if (!topicsData.labels) return;
+            
+            if (charts.crossPlatformTopics) charts.crossPlatformTopics.destroy();
+            
+            charts.crossPlatformTopics = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: topicsData.labels || [],
+                    datasets: [{
+                        label: 'Combined Frequency',
+                        data: topicsData.data || [],
+                        backgroundColor: 'rgba(139, 92, 246, 0.8)',
+                        borderColor: 'rgba(139, 92, 246, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load Content Feed
+        async function loadContent() {
+            try {
+                const response = await fetch('/dashboard/api/top-content/');
+                contentData = await response.json();
+                
+                renderTwitterFeed(contentData.tweets || []);
+                renderNewsFeed(contentData.news || []);
+            } catch (error) {
+                console.error('Content error:', error);
+            }
+        }
+
+        // Render Twitter Feed
+        function renderTwitterFeed(tweets) {
+            const feed = document.getElementById('twitterFeed');
+            const count = document.getElementById('tweetFeedCount');
+            
+            count.textContent = tweets.length;
+            
+            if (tweets.length === 0) {
+                feed.innerHTML = '<p style="text-align:center;color:var(--gray-400);padding:40px;">No tweets available</p>';
+                return;
+            }
+            
+            // Display ALL tweets
+            feed.innerHTML = tweets.map(tweet => `
+                <div class="tweet-card">
+                    <div class="tweet-header">
+                        <div class="tweet-avatar">${(tweet.username || 'U').charAt(0).toUpperCase()}</div>
+                        <div class="tweet-user">
+                            <div class="tweet-username">${escapeHtml(tweet.username || 'Unknown')}</div>
+                            <div class="tweet-handle">@${escapeHtml(tweet.username || 'unknown')}</div>
+                        </div>
+                    </div>
+                    <div class="tweet-text">${escapeHtml(tweet.text || '')}</div>
+                    <div class="tweet-metrics">
+                        <div class="metric">
+                            <i class="fas fa-retweet"></i>
+                            <span>${tweet.retweet_count || 0}</span>
+                        </div>
+                        <div class="metric">
+                            <i class="fas fa-heart"></i>
+                            <span>${tweet.favorite_count || 0}</span>
+                        </div>
+                        ${tweet.reply_count ? `<div class="metric"><i class="fas fa-comment"></i><span>${tweet.reply_count}</span></div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render News Feed
+        function renderNewsFeed(news) {
+            const feed = document.getElementById('newsFeed');
+            const count = document.getElementById('newsFeedCount');
+            
+            count.textContent = news.length;
+            
+            if (news.length === 0) {
+                feed.innerHTML = '<p style="text-align:center;color:var(--gray-400);padding:40px;">No news available</p>';
+                return;
+            }
+            
+            // Display ALL news articles
+            feed.innerHTML = news.map(article => {
+                const reachScore = article.reach_score || 0;
+                const reachClass = reachScore > 70 ? 'high' : reachScore > 40 ? 'medium' : 'low';
+                const reachLabel = reachScore > 70 ? 'High Relevance' : reachScore > 40 ? 'Medium Relevance' : 'Low Relevance';
+                
+                return `
+                    <div class="news-card">
+                        <div class="news-title">${escapeHtml(article.title || '')}</div>
+                        <div class="news-excerpt">${escapeHtml((article.content || '').substring(0, 150))}...</div>
+                        <div class="news-footer">
+                            <span class="news-source">${escapeHtml(article.keyword || 'Unknown')}</span>
+                            <span class="reach-badge reach-${reachClass}">${reachLabel}: ${Math.round(reachScore)}</span>
+                        </div>
+                        ${article.url ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--gray-200);"><a href="${article.url}" target="_blank" style="color:var(--primary-blue);text-decoration:none;font-size:13px;font-weight:500;">Read more <i class="fas fa-external-link-alt"></i></a></div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Chatbot Functions
+        function toggleChatbot() {
+            document.getElementById('chatbotPanel').classList.toggle('active');
+        }
+
+        function setupChatbot() {
+            document.getElementById('chatSendBtn').addEventListener('click', sendMessage);
+            document.getElementById('chatInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            addUserMessage(question);
+            input.value = '';
+            
+            document.getElementById('typingIndicator').classList.add('active');
+            
+            try {
+                const response = await fetch('/chatbot/ask/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question })
+                });
+                
+                const data = await response.json();
+                
+                document.getElementById('typingIndicator').classList.remove('active');
+                
+                if (data.answer) {
+                    addBotMessage(data.answer);
+                } else {
+                    addBotMessage('⚠️ ' + (data.error || 'Error occurred'));
+                }
+            } catch (error) {
+                document.getElementById('typingIndicator').classList.remove('active');
+                addBotMessage('Sorry, I encountered an error. Please try again.');
+            }
+        }
+
+        function addUserMessage(text) {
+            const messages = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'chat-message';
+            div.innerHTML = `<div class="message-user">${escapeHtml(text)}</div>`;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function addBotMessage(text) {
+            const messages = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'chat-message';
+            div.innerHTML = `<div class="message-bot">${escapeHtml(text)}</div>`;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            if (e.target.value.trim() === '') {
+                // Reset to show all content when search is cleared
+                renderTweets(contentData.tweets || []);
+                renderNews(contentData.news || []);
+            }
+        });
+
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            
+            if (!query) {
+                renderTweets(contentData.tweets || []);
+                renderNews(contentData.news || []);
+                return;
+            }
+            
+            // Filter tweets
+            const filteredTweets = (contentData.tweets || []).filter(tweet => {
+                return tweet.text.toLowerCase().includes(query) || 
+                       tweet.username.toLowerCase().includes(query);
+            });
+            
+            // Filter news
+            const filteredNews = (contentData.news || []).filter(article => {
+                return article.title.toLowerCase().includes(query) || 
+                       (article.content && article.content.toLowerCase().includes(query)) ||
+                       (article.keyword && article.keyword.toLowerCase().includes(query));
+            });
+            
+            // Render filtered results
+            renderTweets(filteredTweets);
+            renderNews(filteredNews);
+            
+            // Show count of results
+            if (filteredTweets.length === 0 && filteredNews.length === 0) {
+                document.getElementById('twitterFeed').innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray-400);">
+                        <i class="fas fa-search" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                        <p>No tweets found for "${escapeHtml(query)}"</p>
+                    </div>
+                `;
+                document.getElementById('newsFeed').innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray-400);">
+                        <i class="fas fa-search" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                        <p>No news found for "${escapeHtml(query)}"</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

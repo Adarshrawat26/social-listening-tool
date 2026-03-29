@@ -1,0 +1,59 @@
+╔════════════════════════════════════════════════════════════════════╗
+║           SUPABASE CONNECTION ERROR - DIAGNOSIS REPORT            ║
+╚════════════════════════════════════════════════════════════════════╝
+
+ERROR:
+------
+psycopg2.OperationalError: could not translate host name 
+"db.lpaxjsrhrkukwyjfdtdq.supabase.co" to address: Name or service not known
+
+ROOT CAUSE:
+-----------
+✓ Internet connection: WORKING
+✓ DNS resolution: WORKING  
+✗ IPv4 address: NOT AVAILABLE (Supabase uses IPv6 only)
+✗ IPv6 connectivity: NOT WORKING on your system
+✗ Python psycopg2: Cannot connect via IPv6
+
+Your Supabase database only has IPv6 address: 2406:da1c:f42:ae09:c41a:dce8:b195:9c59
+Your system cannot connect to IPv6 addresses.
+
+SOLUTIONS (Choose ONE):
+-----------------------
+
+SOLUTION 1: Enable IPv6 on Your System [RECOMMENDED]
+   1. Open Network Adapter Settings
+   2. Right-click your network connection
+   3. Click Properties
+   4. Check "Internet Protocol Version 6 (TCP/IPv6)"
+   5. Restart network adapter
+
+SOLUTION 2: Contact Supabase Support
+   - Ask them to enable IPv4 for your database
+   - Or request a dual-stack (IPv4 + IPv6) configuration
+
+SOLUTION 3: Use Local SQLite Database [TEMPORARY]
+   1. Edit .env file
+   2. Change: DEBUG=False
+   3. To: DEBUG=True
+   4. This will use local SQLite (no internet needed)
+
+SOLUTION 4: Check Supabase Project Status
+   - Login to https://supabase.com
+   - Verify your project is active and not paused
+   - Check if the database URL is correct
+
+VERIFICATION TESTS RUN:
+-----------------------
+✓ DNS resolution for google.com: SUCCESS
+✓ DNS resolution for Supabase hostname: SUCCESS (IPv6 only)
+✗ IPv4 ping to Supabase: FAILED
+✗ IPv6 ping to Supabase: FAILED (IPv6 not enabled on system)
+✗ Python connection to Supabase: FAILED
+
+NEXT STEPS:
+-----------
+1. Run diagnose_supabase.py again after trying a solution
+2. Or use local SQLite by setting DEBUG=True in .env
+
+═══════════════════════════════════════════════════════════════════

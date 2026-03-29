@@ -1,0 +1,97 @@
+"""
+Supabase IPv6 Connection Fix
+Attempts to resolve the IPv6 connectivity issue
+"""
+import os
+import sys
+from dotenv import load_dotenv
+
+load_dotenv()
+
+print("=" * 80)
+print("SUPABASE IPv6 CONNECTION ISSUE - RESOLUTION")
+print("=" * 80)
+
+print("\n🔍 DIAGNOSIS:")
+print("   ✓ IPv6 is ENABLED on your network adapters")
+print("   ✗ IPv6 internet connectivity is NOT WORKING")
+print("   ✗ Your ISP does not provide IPv6 addresses")
+print("   ✗ Supabase database only uses IPv6: 2406:da1c:f42:ae09:c41a:dce8:b195:9c59")
+print("   ✗ Your network only has link-local IPv6 (fe80::...)")
+
+print("\n" + "=" * 80)
+print("SOLUTIONS - Choose ONE:")
+print("=" * 80)
+
+print("\n📌 SOLUTION 1: Contact Supabase Support [EASIEST]")
+print("-" * 80)
+print("Your Supabase database needs IPv4 support enabled.")
+print()
+print("Steps:")
+print("1. Login to https://supabase.com")
+print("2. Go to your project dashboard")
+print("3. Click 'Support' or open a ticket")
+print("4. Subject: 'Request IPv4 Support for Database Connection'")
+print("5. Message: 'My network doesn't have IPv6 connectivity. Please enable")
+print("   IPv4 (dual-stack) for my database: db.lpaxjsrhrkukwyjfdtdq.supabase.co'")
+print()
+print("They usually respond within 24-48 hours and can enable dual-stack (IPv4+IPv6).")
+
+print("\n📌 SOLUTION 2: Contact Your ISP [LONG-TERM]")
+print("-" * 80)
+print("Request IPv6 connectivity from your Internet Service Provider.")
+print()
+print("Steps:")
+print("1. Call your ISP customer support")
+print("2. Request: 'Enable IPv6 connectivity on my connection'")
+print("3. They may need to update your router configuration")
+print()
+print("Note: This may take several days and might have additional costs.")
+
+print("\n📌 SOLUTION 3: Use Connection Pooler [ADVANCED]")
+print("-" * 80)
+print("Supabase provides connection pooling that might work differently.")
+print()
+print("Try this alternative connection string in your .env file:")
+print()
+print("DATABASE_URL=postgresql://postgres.lpaxjsrhrkukwyjfdtdq:Bennett%40%238922334238@aws-0-ap-south-1.pooler.supabase.com:5432/postgres")
+print()
+print("(Replace the hostname with the pooler endpoint)")
+
+print("\n📌 SOLUTION 4: Use Supabase REST API [ALTERNATIVE]")
+print("-" * 80)
+print("Instead of direct database connection, use Supabase REST API.")
+print("This works over HTTPS and doesn't require IPv6.")
+print()
+print("You would need to:")
+print("1. Get your Supabase project URL and API key")
+print("2. Use HTTP requests instead of direct database queries")
+print("3. Modify your Django models to use the REST API")
+
+print("\n📌 SOLUTION 5: Use Local SQLite [TEMPORARY]")
+print("-" * 80)
+print("For development only, use local SQLite database.")
+print()
+print("Edit .env file and change:")
+print("   DEBUG=False")
+print("To:")
+print("   DEBUG=True")
+print()
+print("This will use db.sqlite3 instead of Supabase.")
+
+print("\n" + "=" * 80)
+print("RECOMMENDED APPROACH:")
+print("=" * 80)
+print()
+print("1. IMMEDIATELY: Use Solution 5 (Local SQLite) to continue development")
+print("2. LONG-TERM: Use Solution 1 (Contact Supabase) to get IPv4 support")
+print()
+print("This way you can keep working while waiting for Supabase support response.")
+
+print("\n" + "=" * 80)
+print("VERIFICATION:")
+print("=" * 80)
+print()
+print("After trying a solution, run: conda run -n social_env python diagnose_supabase.py")
+print()
+print("=" * 80)

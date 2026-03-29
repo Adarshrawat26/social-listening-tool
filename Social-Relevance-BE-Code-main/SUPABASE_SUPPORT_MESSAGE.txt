@@ -1,0 +1,25 @@
+Subject: Request IPv4/Dual-Stack Support for Database Connection
+
+Hello Supabase Support Team,
+
+I am unable to connect to my Supabase PostgreSQL database from my development environment due to IPv6-only connectivity.
+
+**Issue Details:**
+- Project Reference: lpaxjsrhrkukwyjfdtdq
+- Database Host: db.lpaxjsrhrkukwyjfdtdq.supabase.co  
+- Current IP: 2406:da1c:f42:ae09:c41a:dce8:b195:9c59 (IPv6 only)
+- Error: "could not translate host name to address: Name or service not known"
+
+**Problem:**
+My ISP does not provide IPv6 connectivity, so I cannot connect to the IPv6-only database endpoint.
+
+**Request:**
+Could you please enable IPv4 (dual-stack) support for my database, or provide an IPv4-accessible connection pooler endpoint?
+
+**Alternatives Tried:**
+- Checked regional pooler (aws-0-ap-south-1.pooler.supabase.com) - authentication failed
+- Project-specific pooler endpoints don't resolve
+
+I would appreciate your assistance in resolving this connectivity issue.
+
+Thank you!

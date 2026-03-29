@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+.venv_deps/
+env/
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Django / local
+*.sqlite3
+*.log
+.env
+local_settings.py
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Optional large / generated data (do not commit secrets or dumps)
+twitter_data.json
+*.json.bak

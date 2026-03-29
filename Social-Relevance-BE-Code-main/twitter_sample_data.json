@@ -1,0 +1,222 @@
+{
+  "username": "BastarDistrict",
+  "scraped_at": "2026-02-05T16:30:00",
+  "source": "twitter_api",
+  "total_count": 15,
+  "tweets": [
+    {
+      "tweet_id": "1754123456789012345",
+      "text": "Bastar District Administration is committed to improving healthcare facilities in rural areas. New mobile medical units being deployed across 12 villages. #HealthForAll #Bastar",
+      "created_at": "2026-02-04T10:30:00",
+      "retweet_count": 45,
+      "favorite_count": 128,
+      "reply_count": 12,
+      "quote_count": 8,
+      "url": "https://x.com/BastarDistrict/status/1754123456789012345"
+    },
+    {
+      "tweet_id": "1753987654321098765",
+      "text": "Farmers in Bastar receive training on organic farming techniques. Over 500 farmers participated in the 3-day workshop organized by the Agriculture Department. #OrganicFarming #Bastar",
+      "created_at": "2026-02-03T14:15:00",
+      "retweet_count": 67,
+      "favorite_count": 201,
+      "reply_count": 23,
+      "quote_count": 15,
+      "url": "https://x.com/BastarDistrict/status/1753987654321098765"
+    },
+    {
+      "tweet_id": "1753765432109876543",
+      "text": "Education infrastructure development continues: 8 new classrooms inaugurated in remote tribal areas. Every child deserves quality education. #Education #TribalDevelopment",
+      "created_at": "2026-02-02T09:45:00",
+      "retweet_count": 89,
+      "favorite_count": 267,
+      "reply_count": 34,
+      "quote_count": 19,
+      "url": "https://x.com/BastarDistrict/status/1753765432109876543"
+    },
+    {
+      "tweet_id": "1753543210987654321",
+      "text": "Bastar Police conducts awareness drive on cybercrime prevention. Citizens urged to stay vigilant against online fraud. Report suspicious activities on our helpline. #CyberSafety",
+      "created_at": "2026-02-01T16:20:00",
+      "retweet_count": 34,
+      "favorite_count": 98,
+      "reply_count": 8,
+      "quote_count": 5,
+      "url": "https://x.com/BastarDistrict/status/1753543210987654321"
+    },
+    {
+      "tweet_id": "1753321098765432109",
+      "text": "Clean water initiative: New water purification plants operational in 15 villages. Safe drinking water is a fundamental right. #CleanWater #RuralDevelopment",
+      "created_at": "2026-01-31T11:00:00",
+      "retweet_count": 112,
+      "favorite_count": 334,
+      "reply_count": 45,
+      "quote_count": 28,
+      "url": "https://x.com/BastarDistrict/status/1753321098765432109"
+    },
+    {
+      "tweet_id": "1753210987654321098",
+      "text": "Skill development program for tribal youth launched. Training in carpentry, tailoring, and IT skills. Empowering our youth for better employment opportunities. #SkillIndia",
+      "created_at": "2026-01-30T13:30:00",
+      "retweet_count": 56,
+      "favorite_count": 178,
+      "reply_count": 19,
+      "quote_count": 11,
+      "url": "https://x.com/BastarDistrict/status/1753210987654321098"
+    },
+    {
+      "tweet_id": "1752987654321098765",
+      "text": "Road connectivity improved: 25 km stretch of new road connecting remote villages completed. Better connectivity means better opportunities. #Infrastructure",
+      "created_at": "2026-01-29T10:15:00",
+      "retweet_count": 78,
+      "favorite_count": 245,
+      "reply_count": 28,
+      "quote_count": 17,
+      "url": "https://x.com/BastarDistrict/status/1752987654321098765"
+    },
+    {
+      "tweet_id": "1752876543210987654",
+      "text": "Women empowerment through Self Help Groups (SHGs). 120 new SHGs formed this month supporting 1,200 women entrepreneurs. #WomenEmpowerment #SHG",
+      "created_at": "2026-01-28T15:45:00",
+      "retweet_count": 91,
+      "favorite_count": 289,
+      "reply_count": 37,
+      "quote_count": 22,
+      "url": "https://x.com/BastarDistrict/status/1752876543210987654"
+    },
+    {
+      "tweet_id": "1752765432109876543",
+      "text": "Forest conservation awareness campaign reaches 50 villages. Protecting our natural heritage while supporting tribal livelihoods. #ForestConservation #Sustainability",
+      "created_at": "2026-01-27T12:00:00",
+      "retweet_count": 143,
+      "favorite_count": 412,
+      "reply_count": 52,
+      "quote_count": 31,
+      "url": "https://x.com/BastarDistrict/status/1752765432109876543"
+    },
+    {
+      "tweet_id": "1752654321098765432",
+      "text": "Governance meeting with village heads: Discussing development priorities for Q1 2026. Your voice matters in our planning process. #PeopleFirst #Governance",
+      "created_at": "2026-01-26T09:30:00",
+      "retweet_count": 38,
+      "favorite_count": 124,
+      "reply_count": 15,
+      "quote_count": 7,
+      "url": "https://x.com/BastarDistrict/status/1752654321098765432"
+    },
+    {
+      "tweet_id": "1752543210987654321",
+      "text": "Solar power project: 200 households in remote areas now have electricity through solar panels. Lighting up lives with renewable energy. #SolarEnergy #GreenEnergy",
+      "created_at": "2026-01-25T14:20:00",
+      "retweet_count": 167,
+      "favorite_count": 498,
+      "reply_count": 61,
+      "quote_count": 38,
+      "url": "https://x.com/BastarDistrict/status/1752543210987654321"
+    },
+    {
+      "tweet_id": "1752432109876543210",
+      "text": "Health camp conducted in tribal areas: Free health check-ups for 800+ people. Prevention is better than cure. #Healthcare #TribalWelfare",
+      "created_at": "2026-01-24T11:45:00",
+      "retweet_count": 72,
+      "favorite_count": 215,
+      "reply_count": 24,
+      "quote_count": 14,
+      "url": "https://x.com/BastarDistrict/status/1752432109876543210"
+    },
+    {
+      "tweet_id": "1752321098765432109",
+      "text": "Corruption complaint hotline active 24x7. Report any misconduct by government officials. We are committed to transparent governance. #AntiCorruption #Transparency",
+      "created_at": "2026-01-23T16:00:00",
+      "retweet_count": 245,
+      "favorite_count": 678,
+      "reply_count": 89,
+      "quote_count": 54,
+      "url": "https://x.com/BastarDistrict/status/1752321098765432109"
+    },
+    {
+      "tweet_id": "1752210987654321098",
+      "text": "Digital literacy program for senior citizens launched. Teaching basic smartphone and internet usage to elderly residents. No one left behind in digital India. #DigitalIndia",
+      "created_at": "2026-01-22T10:30:00",
+      "retweet_count": 54,
+      "favorite_count": 167,
+      "reply_count": 18,
+      "quote_count": 10,
+      "url": "https://x.com/BastarDistrict/status/1752210987654321098"
+    },
+    {
+      "tweet_id": "1752109876543210987",
+      "text": "Monsoon preparedness meeting held with all departments. Disaster management plans reviewed. Safety of our citizens is our top priority. #DisasterManagement #Preparedness",
+      "created_at": "2026-01-21T13:15:00",
+      "retweet_count": 61,
+      "favorite_count": 189,
+      "reply_count": 21,
+      "quote_count": 12,
+      "url": "https://x.com/BastarDistrict/status/1752109876543210987"
+    }
+  ],
+  "kpis": {
+    "engagement_score": {
+      "score": 72.4,
+      "avg_likes": 265.2,
+      "avg_retweets": 90.1,
+      "avg_replies": 32.8,
+      "avg_quotes": 19.4,
+      "total_engagement": 6128
+    },
+    "sentiment_analysis": {
+      "positive_tweets": 13,
+      "negative_tweets": 1,
+      "neutral_tweets": 1,
+      "positive_percentage": 86.7,
+      "avg_sentiment_score": 0.68
+    },
+    "top_performing_tweets": [
+      {
+        "tweet_id": "1752543210987654321",
+        "text": "Solar power project: 200 households in remote areas now have electricity...",
+        "engagement": 764,
+        "likes": 498,
+        "retweets": 167
+      },
+      {
+        "tweet_id": "1752321098765432109",
+        "text": "Corruption complaint hotline active 24x7. Report any misconduct...",
+        "engagement": 1066,
+        "likes": 678,
+        "retweets": 245
+      },
+      {
+        "tweet_id": "1752765432109876543",
+        "text": "Forest conservation awareness campaign reaches 50 villages...",
+        "engagement": 638,
+        "likes": 412,
+        "retweets": 143
+      }
+    ],
+    "key_themes": [
+      {"theme": "Development", "count": 8},
+      {"theme": "Healthcare", "count": 3},
+      {"theme": "Education", "count": 2},
+      {"theme": "Governance", "count": 4},
+      {"theme": "Infrastructure", "count": 3}
+    ],
+    "tweet_frequency": {
+      "tweets_per_day": 1.0,
+      "most_active_day": "Monday",
+      "posting_pattern": "Regular"
+    },
+    "governance_risk_score": {
+      "score": 28.5,
+      "risk_level": "low",
+      "positive_indicators": [
+        "Anti-corruption messaging",
+        "Transparency initiatives",
+        "Citizen engagement"
+      ],
+      "concerns": [
+        "Limited response to complaints in tweets"
+      ]
+    }
+  }
+}

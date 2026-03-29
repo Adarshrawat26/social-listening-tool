@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chhattisgarh Social Intelligence Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 60px 1fr 380px;
+            grid-template-rows: 70px 1fr;
+            height: 100vh;
+            gap: 0;
+        }
+        
+        /* Left Sidebar */
+        .sidebar {
+            grid-column: 1;
+            grid-row: 1 / 3;
+            background: #2d3748;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-icon {
+            width: 40px;
+            height: 40px;
+            margin: 10px 0;
+            background: #4a5568;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 20px;
+            color: #fff;
+        }
+        
+        .sidebar-icon:hover {
+            background: #667eea;
+            transform: scale(1.1);
+        }
+        
+        .sidebar-icon.active {
+            background: #667eea;
+        }
+        
+        /* Top Search Bar */
+        .search-bar {
+            grid-column: 2 / 3;
+            grid-row: 1;
+            background: white;
+            display: flex;
+            align-items: center;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            gap: 20px;
+        }
+        
+        .search-bar h1 {
+            font-size: 22px;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .search-input-container {
+            flex: 1;
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .search-btn:hover {
+            background: #5568d3;
+        }
+        
+        .hashtag-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-top: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .hashtag-suggestions.active {
+            display: block;
+        }
+        
+        .hashtag-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .hashtag-item:hover {
+            background: #f7fafc;
+        }
+        
+        .hashtag-name {
+            font-weight: 500;
+            color: #2d3748;
+        }
+        
+        .hashtag-count {
+            font-size: 12px;
+            color: #718096;
+            background: #e2e8f0;
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            grid-column: 2;
+            grid-row: 2;
+            background: #f7fafc;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .current-hashtag {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .current-hashtag h2 {
+            font-size: 18px;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .content-sections {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+            height: calc(100% - 100px);
+        }
+        
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow-y: auto;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-count {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* Tweet Card */
+        .tweet-card {
+            background: #f8fafc;
+            border-left: 3px solid #667eea;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .tweet-card:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+        
+        .tweet-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .tweet-username {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 14px;
+        }
+        
+        .tweet-engagement {
+            font-size: 12px;
+            color: #718096;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .tweet-text {
+            font-size: 13px;
+            color: #2d3748;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+        
+        .tweet-link {
+            font-size: 11px;
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        /* News Card */
+        .news-card {
+            background: #f8fafc;
+            border-left: 3px solid #48bb78;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .news-card:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+        
+        .news-title {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .news-content {
+            font-size: 12px;
+            color: #4a5568;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+        
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #718096;
+        }
+        
+        .news-link {
+            color: #48bb78;
+            text-decoration: none;
+        }
+        
+        .reach-score {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        
+        .reach-high {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+        
+        .reach-medium {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+            color: white;
+        }
+        
+        .reach-low {
+            background: linear-gradient(135deg, #cbd5e0, #a0aec0);
+            color: white;
+        }
+        
+        /* KPI Dashboard Styles */
+        .kpi-dashboard {
+            margin-bottom: 20px;
+        }
+        
+        .kpi-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .kpi-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+        }
+        
+        .kpi-icon {
+            font-size: 36px;
+            line-height: 1;
+        }
+        
+        .kpi-content {
+            flex: 1;
+        }
+        
+        .kpi-label {
+            font-size: 12px;
+            color: #718096;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+        
+        .kpi-growth {
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+        
+        .kpi-growth.positive {
+            color: #48bb78;
+        }
+        
+        .kpi-growth.positive::before {
+            content: "↑";
+        }
+        
+        .kpi-growth.negative {
+            color: #f56565;
+        }
+        
+        .kpi-growth.negative::before {
+            content: "↓";
+        }
+        
+        .kpi-info {
+            font-size: 11px;
+            color: #a0aec0;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            min-height: 300px;
+        }
+        
+        .chart-header {
+            margin-bottom: 15px;
+        }
+        
+        .chart-header h3 {
+            font-size: 16px;
+            color: #2d3748;
+            margin-bottom: 3px;
+        }
+        
+        .chart-subtitle {
+            font-size: 12px;
+            color: #718096;
+        }
+        
+        .chart-container canvas {
+            max-height: 240px;
+        }
+        
+        /* Chatbot Panel */
+        .chatbot-panel {
+            grid-column: 3;
+            grid-row: 1 / 3;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .chatbot-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .chatbot-header h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .chatbot-header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f7fafc;
+        }
+        
+        .chat-message {
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message-user {
+            background: #667eea;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 18px 18px 5px 18px;
+            max-width: 80%;
+            margin-left: auto;
+            font-size: 14px;
+        }
+        
+        .message-bot {
+            background: white;
+            color: #2d3748;
+            padding: 12px 15px;
+            border-radius: 18px 18px 18px 5px;
+            max-width: 85%;
+            font-size: 13px;
+            line-height: 1.6;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .message-context {
+            font-size: 11px;
+            color: #718096;
+            margin-top: 5px;
+            padding-top: 8px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 18px;
+            width: fit-content;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .typing-indicator.active {
+            display: block;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #cbd5e0;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+        
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .chat-input-container {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 14px;
+            resize: none;
+            max-height: 100px;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .chat-send-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .chat-send-btn:hover {
+            background: #5568d3;
+        }
+        
+        .chat-send-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #718096;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #a0aec0;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        /* Load More Button */
+        .load-more-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .load-more-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .load-more-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+    </style>
+    
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Left Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-icon active" title="Dashboard">📊</div>
+            <div class="sidebar-icon" title="Settings">⚙️</div>
+            <div class="sidebar-icon" title="Analytics">📈</div>
+            <div class="sidebar-icon" title="Help">❓</div>
+        </div>
+        
+        <!-- Top Search Bar -->
+        <div class="search-bar">
+            <h1>🎯 Chhattisgarh Dashboard</h1>
+            <div class="search-input-container">
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    id="hashtagSearch" 
+                    placeholder="Search hashtags (e.g., farmers, poverty, BastarDistrict)..."
+                    autocomplete="off"
+                >
+                <button class="search-btn" id="searchBtn">Search</button>
+                <div class="hashtag-suggestions" id="hashtagSuggestions"></div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="current-hashtag">
+                <h2>
+                    <span id="currentHashtagIcon">🏠</span>
+                    <span id="currentHashtagText">All Content - Chhattisgarh</span>
+                </h2>
+            </div>
+            
+            <!-- KPI Analytics Dashboard -->
+            <div class="kpi-dashboard">
+                <!-- Summary KPI Cards -->
+                <div class="kpi-cards">
+                    <div class="kpi-card">
+                        <div class="kpi-icon">⚡</div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">Total Engagement</div>
+                            <div class="kpi-value" id="kpiTotalEngagement">-</div>
+                            <div class="kpi-growth positive" id="kpiEngagementGrowth">-</div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🐦</div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">Active Tweets</div>
+                            <div class="kpi-value" id="kpiTotalTweets">-</div>
+                            <div class="kpi-growth positive" id="kpiTweetGrowth">-</div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon">📰</div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">News Articles</div>
+                            <div class="kpi-value" id="kpiTotalNews">-</div>
+                            <div class="kpi-growth positive" id="kpiNewsGrowth">-</div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon">📊</div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">Avg Engagement</div>
+                            <div class="kpi-value" id="kpiAvgEngagement">-</div>
+                            <div class="kpi-info">Per tweet</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Section -->
+                <div class="charts-grid">
+                    <!-- Engagement Trend Chart -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>📈 Engagement Trends</h3>
+                            <span class="chart-subtitle">Daily engagement over time</span>
+                        </div>
+                        <canvas id="engagementTrendChart"></canvas>
+                    </div>
+                    
+                    <!-- Engagement Distribution Pie Chart -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>🎯 Engagement Types</h3>
+                            <span class="chart-subtitle">Distribution by type</span>
+                        </div>
+                        <canvas id="engagementDistChart"></canvas>
+                    </div>
+                    
+                    <!-- Top Accounts Chart -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>🏆 Top Performers</h3>
+                            <span class="chart-subtitle">Most engaging accounts</span>
+                        </div>
+                        <canvas id="topAccountsChart"></canvas>
+                    </div>
+                    
+                    <!-- Peak Times Chart -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>⏰ Peak Activity</h3>
+                            <span class="chart-subtitle">Most active hours</span>
+                        </div>
+                        <canvas id="peakTimesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-sections">
+                <!-- Top Tweets Section -->
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">
+                            🐦 Top Tweets
+                        </div>
+                        <div class="section-count" id="tweetCount">0</div>
+                    </div>
+                    <div id="tweetsContainer" class="loading">Loading tweets...</div>
+                </div>
+                
+                <!-- Top News Section -->
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">
+                            📰 Top News
+                        </div>
+                        <div class="section-count" id="newsCount">0</div>
+                    </div>
+                    <div id="newsContainer" class="loading">Loading news...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chatbot Panel -->
+        <div class="chatbot-panel">
+            <div class="chatbot-header">
+                <h3>🤖 AI Assistant</h3>
+                <p>Ask me about Chhattisgarh issues</p>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-message">
+                    <div class="message-bot">
+                        👋 Hi! I'm your Chhattisgarh Social Intelligence AI. Search for a hashtag above, then ask me questions about it!
+                        <br><br>
+                        Try: "Why is this happening?" or "What are the main issues?"
+                    </div>
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+            
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <textarea 
+                        class="chat-input" 
+                        id="chatInput" 
+                        placeholder="Ask a question..."
+                        rows="1"
+                    ></textarea>
+                    <button class="chat-send-btn" id="chatSendBtn">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentHashtag = '';
+        let searchTimeout = null;
+        let allTweets = [];
+        let displayedTweetsCount = 0;
+        const TWEETS_PER_PAGE = 20;
+        let analyticsCharts = {};
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAnalytics();
+            loadTopContent();
+            setupEventListeners();
+        });
+        
+        // Load Analytics KPIs
+        async function loadAnalytics() {
+            try {
+                const response = await fetch('/dashboard/api/analytics/');
+                const data = await response.json();
+                
+                if (data.error) {
+                    console.error('Analytics error:', data.error);
+                    return;
+                }
+                
+                // Update KPI cards
+                updateKPICards(data.summary, data.growth_metrics);
+                
+                // Render charts
+                renderEngagementTrendChart(data.engagement_trends);
+                renderEngagementDistChart(data.engagement_distribution);
+                renderTopAccountsChart(data.top_accounts);
+                renderPeakTimesChart(data.peak_times);
+                
+            } catch (error) {
+                console.error('Failed to load analytics:', error);
+            }
+        }
+        
+        function updateKPICards(summary, growth) {
+            // Total Engagement
+            document.getElementById('kpiTotalEngagement').textContent = 
+                formatNumber(summary.total_engagement);
+            document.getElementById('kpiEngagementGrowth').textContent = 
+                `${growth.engagement_growth}%`;
+            document.getElementById('kpiEngagementGrowth').className = 
+                `kpi-growth ${growth.engagement_growth >= 0 ? 'positive' : 'negative'}`;
+            
+            // Total Tweets
+            document.getElementById('kpiTotalTweets').textContent = 
+                formatNumber(summary.total_tweets);
+            document.getElementById('kpiTweetGrowth').textContent = 
+                `${growth.tweet_growth}%`;
+            document.getElementById('kpiTweetGrowth').className = 
+                `kpi-growth ${growth.tweet_growth >= 0 ? 'positive' : 'negative'}`;
+            
+            // Total News
+            document.getElementById('kpiTotalNews').textContent = 
+                formatNumber(summary.total_news);
+            document.getElementById('kpiNewsGrowth').textContent = 
+                `${growth.news_growth}%`;
+            document.getElementById('kpiNewsGrowth').className = 
+                `kpi-growth ${growth.news_growth >= 0 ? 'positive' : 'negative'}`;
+            
+            // Average Engagement
+            document.getElementById('kpiAvgEngagement').textContent = 
+                formatNumber(summary.avg_engagement);
+        }
+        
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toFixed(0);
+        }
+        
+        function renderEngagementTrendChart(data) {
+            const ctx = document.getElementById('engagementTrendChart');
+            
+            if (analyticsCharts.trendChart) {
+                analyticsCharts.trendChart.destroy();
+            }
+            
+            analyticsCharts.trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Engagement',
+                        data: data.data,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatNumber(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function renderEngagementDistChart(data) {
+            const ctx = document.getElementById('engagementDistChart');
+            
+            if (analyticsCharts.distChart) {
+                analyticsCharts.distChart.destroy();
+            }
+            
+            analyticsCharts.distChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['❤️ Likes', '🔄 Retweets', '💬 Replies', '📝 Quotes'],
+                    datasets: [{
+                        data: [data.likes, data.retweets, data.replies, data.quotes],
+                        backgroundColor: [
+                            '#f56565',
+                            '#48bb78',
+                            '#4299e1',
+                            '#ed8936'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: { size: 11 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function renderTopAccountsChart(data) {
+            const ctx = document.getElementById('topAccountsChart');
+            
+            if (analyticsCharts.accountsChart) {
+                analyticsCharts.accountsChart.destroy();
+            }
+            
+            analyticsCharts.accountsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Engagement',
+                        data: data.data,
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatNumber(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function renderPeakTimesChart(data) {
+            const ctx = document.getElementById('peakTimesChart');
+            
+            if (analyticsCharts.peakChart) {
+                analyticsCharts.peakChart.destroy();
+            }
+            
+            analyticsCharts.peakChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Activity',
+                        data: data.data,
+                        backgroundColor: 'rgba(237, 137, 54, 0.8)',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        function setupEventListeners() {
+            // Search input with debounce
+            document.getElementById('hashtagSearch').addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                const query = e.target.value.trim();
+                
+                if (query.length > 0) {
+                    searchTimeout = setTimeout(() => searchHashtags(query), 300);
+                } else {
+                    document.getElementById('hashtagSuggestions').classList.remove('active');
+                }
+            });
+            
+            // Search button
+            document.getElementById('searchBtn').addEventListener('click', () => {
+                const query = document.getElementById('hashtagSearch').value.trim();
+                if (query) {
+                    selectHashtag(query);
+                }
+            });
+            
+            // Enter key on search
+            document.getElementById('hashtagSearch').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const query = e.target.value.trim();
+                    if (query) {
+                        selectHashtag(query);
+                    }
+                }
+            });
+            
+            // Chat send button
+            document.getElementById('chatSendBtn').addEventListener('click', sendChatMessage);
+            
+            // Enter key on chat (Shift+Enter for new line)
+            document.getElementById('chatInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendChatMessage();
+                }
+            });
+            
+            // Auto-resize textarea
+            document.getElementById('chatInput').addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+        }
+        
+        async function searchHashtags(query) {
+            try {
+                const response = await fetch(`/dashboard/api/search-hashtags/?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                const suggestionsDiv = document.getElementById('hashtagSuggestions');
+                
+                if (data.results && data.results.length > 0) {
+                    suggestionsDiv.innerHTML = data.results.map(item => `
+                        <div class="hashtag-item" onclick="selectHashtag('${item.hashtag}')">
+                            <span class="hashtag-name">#${item.hashtag}</span>
+                            <span class="hashtag-count">${item.count} ${item.type}</span>
+                        </div>
+                    `).join('');
+                    suggestionsDiv.classList.add('active');
+                } else {
+                    suggestionsDiv.innerHTML = '<div class="hashtag-item">No hashtags found</div>';
+                    suggestionsDiv.classList.add('active');
+                }
+            } catch (error) {
+                console.error('Error searching hashtags:', error);
+            }
+        }
+        
+        function selectHashtag(hashtag) {
+            currentHashtag = hashtag;
+            document.getElementById('hashtagSearch').value = hashtag;
+            document.getElementById('hashtagSuggestions').classList.remove('active');
+            document.getElementById('currentHashtagIcon').textContent = '#️⃣';
+            document.getElementById('currentHashtagText').textContent = `#${hashtag}`;
+            
+            // Load content for this hashtag
+            loadTopContent(hashtag);
+            
+            // Add chatbot message
+            addBotMessage(`Now showing data for #${hashtag}. What would you like to know?`);
+        }
+        
+        async function loadTopContent(keyword = '') {
+            try {
+                document.getElementById('tweetsContainer').innerHTML = '<div class="loading">Loading tweets...</div>';
+                document.getElementById('newsContainer').innerHTML = '<div class="loading">Loading news...</div>';
+                
+                const url = keyword 
+                    ? `/dashboard/api/top-content/?keyword=${encodeURIComponent(keyword)}`
+                    : '/dashboard/api/top-content/';
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                // Store all tweets
+                allTweets = data.tweets || [];
+                displayedTweetsCount = 0;
+                
+                // Update counts
+                document.getElementById('tweetCount').textContent = data.tweet_count;
+                document.getElementById('newsCount').textContent = data.news_count;
+                
+                // Render initial batch of tweets
+                renderTweets();
+                
+                // Render news
+                const newsContainer = document.getElementById('newsContainer');
+                if (data.news && data.news.length > 0) {
+                    newsContainer.innerHTML = data.news.map(article => {
+                        // Determine reach score color
+                        const score = article.reach_score || 0;
+                        let scoreClass = 'reach-low';
+                        if (score >= 60) scoreClass = 'reach-high';
+                        else if (score >= 40) scoreClass = 'reach-medium';
+                        
+                        return `
+                        <div class="news-card">
+                            <div class="news-title">📰 ${article.title}</div>
+                            <div class="news-content">${article.content}</div>
+                            <div class="news-meta">
+                                <div>
+                                    <span class="reach-score ${scoreClass}" title="Sentiment: ${article.scores?.sentiment || 0} | Relevance: ${article.scores?.relevance || 0} | Depth: ${article.scores?.depth || 0} | Recency: ${article.scores?.recency || 0}">📊 ${score.toFixed(1)}</span>
+                                    <span>🏷️ ${article.keyword}</span>
+                                </div>
+                                ${article.url ? `<a href="${article.url}" target="_blank" class="news-link">Read more →</a>` : ''}
+                            </div>
+                        </div>
+                    `}).join('');
+                } else {
+                    newsContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><p>No news found</p></div>';
+                }
+            } catch (error) {
+                console.error('Error loading content:', error);
+                document.getElementById('tweetsContainer').innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠️</div><p>Error loading tweets</p></div>';
+                document.getElementById('newsContainer').innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠️</div><p>Error loading news</p></div>';
+            }
+        }
+        
+        function renderTweets() {
+            const tweetsContainer = document.getElementById('tweetsContainer');
+            
+            if (allTweets.length === 0) {
+                tweetsContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><p>No tweets found</p></div>';
+                return;
+            }
+            
+            // Get next batch of tweets
+            const nextBatch = allTweets.slice(displayedTweetsCount, displayedTweetsCount + TWEETS_PER_PAGE);
+            displayedTweetsCount += nextBatch.length;
+            
+            // Render tweets
+            const tweetsHtml = nextBatch.map(tweet => `
+                <div class="tweet-card">
+                    <div class="tweet-header">
+                        <div class="tweet-username">@${tweet.username}</div>
+                        <div class="tweet-engagement">
+                            <span title="Likes">❤️ ${tweet.favorite_count}</span>
+                            <span title="Retweets">🔄 ${tweet.retweet_count}</span>
+                            ${tweet.reply_count ? `<span title="Replies">💬 ${tweet.reply_count}</span>` : ''}
+                            ${tweet.quote_count ? `<span title="Quotes">📝 ${tweet.quote_count}</span>` : ''}
+                            <span title="Total Engagement">⚡ ${tweet.engagement}</span>
+                        </div>
+                    </div>
+                    <div class="tweet-text">${tweet.text}</div>
+                    ${tweet.url ? `<a href="${tweet.url}" target="_blank" class="tweet-link">View on Twitter →</a>` : ''}
+                </div>
+            `).join('');
+            
+            // Add load more button if there are more tweets
+            const loadMoreBtn = displayedTweetsCount < allTweets.length
+                ? `<button class="load-more-btn" onclick="loadMoreTweets()">Load More (${allTweets.length - displayedTweetsCount} remaining)</button>`
+                : '';
+            
+            if (displayedTweetsCount <= TWEETS_PER_PAGE) {
+                // First load - replace content
+                tweetsContainer.innerHTML = tweetsHtml + loadMoreBtn;
+            } else {
+                // Append to existing content
+                const button = tweetsContainer.querySelector('.load-more-btn');
+                if (button) button.remove();
+                tweetsContainer.innerHTML += tweetsHtml + loadMoreBtn;
+            }
+        }
+        
+        function loadMoreTweets() {
+            renderTweets();
+        }
+        
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            if (!currentHashtag) {
+                addBotMessage('Please search and select a hashtag first! 🔍');
+                return;
+            }
+            
+            // Add user message
+            addUserMessage(question);
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Show typing indicator
+            document.getElementById('typingIndicator').classList.add('active');
+            document.getElementById('chatSendBtn').disabled = true;
+            
+            try {
+                const response = await fetch('/chatbot/ask/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        keyword: currentHashtag,
+                        question: question
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Hide typing indicator
+                document.getElementById('typingIndicator').classList.remove('active');
+                document.getElementById('chatSendBtn').disabled = false;
+                
+                if (data.answer) {
+                    addBotMessage(data.answer, data.context);
+                } else if (data.error) {
+                    addBotMessage(`Error: ${data.error}`);
+                }
+            } catch (error) {
+                console.error('Chat error:', error);
+                document.getElementById('typingIndicator').classList.remove('active');
+                document.getElementById('chatSendBtn').disabled = false;
+                addBotMessage('Sorry, I encountered an error. Please try again.');
+            }
+        }
+        
+        function addUserMessage(text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message';
+            messageDiv.innerHTML = `<div class="message-user">${text}</div>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function addBotMessage(text, context = null) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message';
+            
+            let contextHtml = '';
+            if (context) {
+                contextHtml = `
+                    <div class="message-context">
+                        📊 Used ${context.news_count} news articles, ${context.tweet_count} tweets, ${context.web_sources} web sources
+                    </div>
+                `;
+            }
+            
+            messageDiv.innerHTML = `<div class="message-bot">${text}${contextHtml}</div>`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    </script>
+</body>
+</html>

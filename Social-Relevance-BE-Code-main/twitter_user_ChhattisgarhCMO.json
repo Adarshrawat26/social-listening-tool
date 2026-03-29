@@ -1,0 +1,9 @@
+{
+  "status": "success",
+  "msg": "success",
+  "data": {
+    "unavailable": true,
+    "message": "User is suspended",
+    "unavailableReason": "Suspended"
+  }
+}
